@@ -21,6 +21,11 @@ interface InverterSettingsMatrixProps {
 }
 
 const PANEL_PRESETS = [
+  { id: '100w', label: '100W (36-Cell)', voc: 22.0, isc: 5.8 },
+  { id: '200w', label: '200W (36-Cell)', voc: 24.3, isc: 10.2 },
+  { id: '250w', label: '250W (60-Cell)', voc: 37.6, isc: 8.9 },
+  { id: '300w', label: '300W (60-Cell)', voc: 39.8, isc: 9.8 },
+  { id: '350w', label: '350W (120-Cell)', voc: 40.8, isc: 10.9 },
   { id: '400w', label: '400W (108-Cell)', voc: 37.2, isc: 13.8 },
   { id: '450w', label: '450W (120-Cell)', voc: 41.5, isc: 13.9 },
   { id: '550w', label: '550W (144-Cell)', voc: 49.8, isc: 14.0 },
@@ -250,7 +255,7 @@ export const InverterSettingsMatrix: React.FC<InverterSettingsMatrixProps> = ({
                   setPanelIsc(p.isc);
                 }}
                 className={`px-2.5 py-1 text-xs rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  panelVoc === p.voc
+                  panelVoc === p.voc && panelIsc === p.isc
                     ? 'bg-amber-600 text-white border-amber-600'
                     : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
                 }`}
@@ -297,7 +302,7 @@ export const InverterSettingsMatrix: React.FC<InverterSettingsMatrixProps> = ({
                 id="series-count"
                 type="range"
                 min={3}
-                max={14}
+                max={20}
                 step={1}
                 value={seriesCount}
                 onChange={(e) => setSeriesCount(Number(e.target.value))}
@@ -321,7 +326,7 @@ export const InverterSettingsMatrix: React.FC<InverterSettingsMatrixProps> = ({
                 id="parallel-strings"
                 type="range"
                 min={1}
-                max={3}
+                max={4}
                 step={1}
                 value={parallelStrings}
                 onChange={(e) => setParallelStrings(Number(e.target.value))}
