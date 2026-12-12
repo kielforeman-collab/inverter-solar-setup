@@ -192,22 +192,22 @@ export default function App() {
   return (
     <>
     <div
-      className={`min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors ${
+      className={`min-h-screen overflow-x-clip bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors ${
         isPrintOpen ? 'print:hidden' : ''
       }`}
     >
-      {/* Strict 3-Zone Top Navigation Bar */}
+      {/* Strict 3-Zone Top Navigation Bar + Mobile Quick-Nav Strip */}
       <header className="sticky top-0 z-30 bg-white/95 dark:bg-slate-950/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
+        <div className="max-w-[1360px] mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3 sm:gap-8">
           {/* Zone 1: Single-line Brand Wordmark */}
           <a
             href="#overview"
-            className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0"
+            className="text-sm sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white truncate min-w-0"
           >
             {inverter.shortName} Install Guide
           </a>
 
-          {/* Zone 2: 5 Concise Single-Line Nav Links */}
+          {/* Zone 2: 5 Concise Single-Line Nav Links (Desktop) */}
           <nav
             aria-label="Primary sections"
             className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-400"
@@ -249,24 +249,47 @@ export default function App() {
             <button
               type="button"
               onClick={() => setIsPrintOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-slate-900 dark:bg-blue-600 rounded-lg hover:bg-slate-800 dark:hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-medium text-white bg-slate-900 dark:bg-blue-600 rounded-lg hover:bg-slate-800 dark:hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" />
-              <span>Print Checklist</span>
+              <span className="sm:hidden">Checklist</span>
+              <span className="hidden sm:inline">Print Checklist</span>
             </button>
           </div>
         </div>
+
+        {/* Mobile Quick-Jump Section Bar */}
+        <nav
+          aria-label="Mobile section navigation"
+          className="md:hidden border-t border-slate-100 dark:border-slate-800/80 px-3 py-2 flex items-center gap-4 overflow-x-auto text-xs font-medium text-slate-600 dark:text-slate-400"
+        >
+          <a href="#overview" className="hover:text-slate-900 dark:hover:text-white whitespace-nowrap shrink-0">
+            Overview
+          </a>
+          <a href="#step-by-step" className="hover:text-slate-900 dark:hover:text-white whitespace-nowrap shrink-0">
+            Wiring
+          </a>
+          <a href="#bms-settings" className="hover:text-slate-900 dark:hover:text-white whitespace-nowrap shrink-0">
+            BMS &amp; DIPs
+          </a>
+          <a href="#field-tools" className="hover:text-slate-900 dark:hover:text-white whitespace-nowrap shrink-0">
+            Field Tools
+          </a>
+          <a href="#inverter-settings" className="hover:text-slate-900 dark:hover:text-white whitespace-nowrap shrink-0">
+            Settings
+          </a>
+        </nav>
       </header>
 
-      <main className="flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6">
+      <main className="flex-1 max-w-[1360px] w-full mx-auto px-3 sm:px-6">
         {/* Hero Split Section */}
-        <section id="overview" className="py-8 sm:py-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <section id="overview" className="py-6 sm:py-10 scroll-mt-28 md:scroll-mt-20">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-stretch">
             {/* Left Column: Title, Inverter & Bank Configurator, Primary Actions */}
-            <div className="lg:col-span-6 flex flex-col justify-between gap-5">
+            <div className="lg:col-span-6 flex flex-col justify-between gap-4 sm:gap-5">
               <div>
-                <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-                  <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
+                <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 mb-2.5 sm:mb-3">
+                  <div className="text-[11px] sm:text-xs font-mono text-slate-500 dark:text-slate-400">
                     51.2V LiFePO4 · {inverter.continuousKw} kW {inverter.topology} · Closed-Loop CAN
                   </div>
                   <button
@@ -287,10 +310,10 @@ export default function App() {
                     )}
                   </button>
                 </div>
-                <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight leading-tight text-balance">
+                <h1 className="text-2xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight leading-tight text-balance">
                   {inverter.name} &amp; RX-LFP48100H Graphical Install Guide
                 </h1>
-                <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-xl">
+                <p className="mt-2.5 sm:mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-xl">
                   Interactive wiring schematics with live current simulation, clickable DIP switch
                   decoding, official front-panel port explorer, DC voltage-drop calculations, and
                   commissioning drills tailored to your exact inverter &amp; battery bank.
@@ -298,8 +321,8 @@ export default function App() {
               </div>
 
               {/* Interactive Inverter Model Selector */}
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 sm:p-4">
+                <div className="flex flex-wrap items-center justify-between gap-1.5 mb-2.5">
                   <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                     Select Inverter Model
                   </span>
@@ -315,7 +338,7 @@ export default function App() {
                         key={inv.id}
                         type="button"
                         onClick={() => setInverterId(inv.id)}
-                        className={`text-left px-3 py-2 rounded-lg border transition-colors cursor-pointer ${
+                        className={`text-left px-2.5 sm:px-3 py-2 rounded-lg border transition-colors cursor-pointer min-w-0 ${
                           isSelected
                             ? 'bg-slate-900 dark:bg-blue-600 text-white border-slate-900 dark:border-blue-600'
                             : 'bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
@@ -323,7 +346,7 @@ export default function App() {
                       >
                         <div className="text-xs font-semibold truncate">{inv.name}</div>
                         <div
-                          className={`text-[10px] font-mono mt-0.5 truncate ${
+                          className={`text-[9.5px] sm:text-[10px] font-mono tracking-tight mt-0.5 truncate ${
                             isSelected ? 'text-blue-200' : 'text-slate-500 dark:text-slate-400'
                           }`}
                         >
@@ -336,8 +359,8 @@ export default function App() {
               </div>
 
               {/* Interactive Battery Bank Size Configurator */}
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 sm:p-5">
+                <div className="flex flex-wrap items-center justify-between gap-1.5 mb-3">
                   <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
                     Select RX-LFP48100H Bank Size
                   </span>
@@ -346,38 +369,41 @@ export default function App() {
                   </span>
                 </div>
 
-                <div className="grid grid-cols-5 gap-2 mb-4">
+                <div className="grid grid-cols-5 gap-1.5 sm:gap-2 mb-4">
                   {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
                     <button
                       key={num}
                       type="button"
                       onClick={() => setBatteryCount(num)}
-                      className={`py-2 px-1.5 text-xs font-mono font-semibold rounded-lg border transition-colors whitespace-nowrap cursor-pointer tabular-nums ${
+                      className={`py-2 px-1 sm:px-1.5 text-[11px] sm:text-xs font-mono font-semibold rounded-lg border transition-colors whitespace-nowrap cursor-pointer tabular-nums text-center ${
                         batteryCount === num
                           ? 'bg-blue-600 text-white border-blue-600'
                           : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
                       }`}
                     >
-                      {num === 10 ? '10 (Rack)' : `${num} Pack${num > 1 ? 's' : ''}`}
+                      <span className="sm:hidden">{num === 10 ? '10 Rack' : `${num}P`}</span>
+                      <span className="hidden sm:inline">
+                        {num === 10 ? '10 (Rack)' : `${num} Pack${num > 1 ? 's' : ''}`}
+                      </span>
                     </button>
                   ))}
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs mb-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 text-xs mb-3">
                   <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-lg p-2.5">
-                    <div className="text-slate-500 dark:text-slate-400">Recommended Bus Wire</div>
+                    <div className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Recommended Bus Wire</div>
                     <div className="font-mono font-semibold text-slate-900 dark:text-slate-100 mt-0.5">
                       {bankSpecs.recommendedBusAwg}
                     </div>
                   </div>
                   <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-lg p-2.5">
-                    <div className="text-slate-500 dark:text-slate-400">Max Inverter Output</div>
+                    <div className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Max Inverter Output</div>
                     <div className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums mt-0.5">
                       {bankSpecs.maxContinuousKw} kW Continuous
                     </div>
                   </div>
                   <div className="col-span-2 sm:col-span-1 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-lg p-2.5">
-                    <div className="text-slate-500 dark:text-slate-400">LCD Charge Setting</div>
+                    <div className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">LCD Charge Setting</div>
                     <div className="font-mono font-semibold text-blue-700 dark:text-blue-400 tabular-nums mt-0.5">
                       {bankSpecs.recommendedChargeAmps}A Rec ({bankSpecs.maxChargeAmps}A Max)
                     </div>
@@ -399,13 +425,13 @@ export default function App() {
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <a
                   href="#step-by-step"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0 w-full sm:w-auto"
                 >
                   <span>Start Step-by-Step Wiring</span>
                   <ArrowRight className="w-4 h-4" />
                 </a>
 
-                <div className="flex-1 min-w-[180px] max-w-xs">
+                <div className="flex-1 min-w-[180px] sm:max-w-xs">
                   <div className="flex items-center justify-between text-xs font-mono text-slate-600 dark:text-slate-400 mb-1 tabular-nums">
                     <span>Field Verification</span>
                     <span className="font-semibold text-slate-900 dark:text-slate-100">
@@ -433,57 +459,57 @@ export default function App() {
           </div>
 
           {/* 4-Column Full-Width Specification Strip Below Hero */}
-          <div className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-              <div className="text-xs text-slate-500 dark:text-slate-400">Split-Phase AC Output</div>
-              <div className="mt-1 text-xl font-mono font-bold text-slate-900 dark:text-white tabular-nums">
+          <div className="mt-6 sm:mt-8 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 sm:p-4">
+              <div className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Split-Phase AC Output</div>
+              <div className="mt-1 text-lg sm:text-xl font-mono font-bold text-slate-900 dark:text-white tabular-nums">
                 {inverter.continuousKw} kW{' '}
-                <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
+                <span className="block sm:inline text-[11px] sm:text-xs font-normal text-slate-500 dark:text-slate-400">
                   / {inverter.surgeLabel}
                 </span>
               </div>
-              <div className="mt-1 text-xs text-slate-500 dark:text-slate-400 font-mono">
+              <div className="mt-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-mono">
                 120V / 240V · {inverter.gridBreakerLabel}
               </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-              <div className="text-xs text-slate-500 dark:text-slate-400">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 sm:p-4">
+              <div className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
                 {inverter.mpptCount}-MPPT Solar Input
               </div>
-              <div className="mt-1 text-xl font-mono font-bold text-slate-900 dark:text-white tabular-nums">
+              <div className="mt-1 text-lg sm:text-xl font-mono font-bold text-slate-900 dark:text-white tabular-nums">
                 {inverter.maxPvKw} kW{' '}
-                <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
+                <span className="block sm:inline text-[11px] sm:text-xs font-normal text-slate-500 dark:text-slate-400">
                   {inverter.maxPvVoc}V Max Voc
                 </span>
               </div>
-              <div className="mt-1 text-xs text-slate-500 dark:text-slate-400 font-mono">
+              <div className="mt-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-mono">
                 {inverter.mpptWindowV} · {inverter.mpptCurrentLabel}
               </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-              <div className="text-xs text-slate-500 dark:text-slate-400">Selected Storage Bank</div>
-              <div className="mt-1 text-xl font-mono font-bold text-slate-900 dark:text-white tabular-nums">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 sm:p-4">
+              <div className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Selected Storage Bank</div>
+              <div className="mt-1 text-lg sm:text-xl font-mono font-bold text-slate-900 dark:text-white tabular-nums">
                 {bankSpecs.nominalKwh} kWh{' '}
-                <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
+                <span className="block sm:inline text-[11px] sm:text-xs font-normal text-slate-500 dark:text-slate-400">
                   ({bankSpecs.usableKwh} usable)
                 </span>
               </div>
-              <div className="mt-1 text-xs text-slate-500 dark:text-slate-400 font-mono">
+              <div className="mt-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-mono">
                 {bankSpecs.batteryCount}× RX-LFP48100H (-20°C)
               </div>
             </div>
 
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-              <div className="text-xs text-slate-500 dark:text-slate-400">DC Bus &amp; Cabinet Load</div>
-              <div className="mt-1 text-xl font-mono font-bold text-slate-900 dark:text-white tabular-nums">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 sm:p-4">
+              <div className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">DC Bus &amp; Cabinet Load</div>
+              <div className="mt-1 text-lg sm:text-xl font-mono font-bold text-slate-900 dark:text-white tabular-nums">
                 {bankSpecs.maxDischargeAmps}A{' '}
-                <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
+                <span className="block sm:inline text-[11px] sm:text-xs font-normal text-slate-500 dark:text-slate-400">
                   · {bankSpecs.totalWeightLbs.toLocaleString()} lbs
                 </span>
               </div>
-              <div className="mt-1 text-xs text-slate-500 dark:text-slate-400 font-mono">
+              <div className="mt-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-mono">
                 {inverter.battBreakerLabel} · 10–12 Nm
               </div>
             </div>
@@ -491,7 +517,7 @@ export default function App() {
         </section>
 
         {/* Step-by-Step Guide & Interactive Wiring Diagrams */}
-        <section id="step-by-step" className="py-10 border-t border-slate-200 dark:border-slate-800">
+        <section id="step-by-step" className="py-8 sm:py-10 border-t border-slate-200 dark:border-slate-800 scroll-mt-28 md:scroll-mt-20">
           <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
             <div>
               <div className="text-xs font-mono text-slate-500 dark:text-slate-400 mb-2">

@@ -256,8 +256,8 @@ export const BmsDipConfigurator: React.FC<BmsDipConfiguratorProps> = ({ inverter
     PANEL_HOTSPOTS.find((h) => h.id === activeHotspotId) || PANEL_HOTSPOTS[4];
 
   return (
-    <section id="bms-settings" className="py-12 border-t border-slate-200 dark:border-slate-800">
-      <div className="mb-8">
+    <section id="bms-settings" className="py-10 sm:py-12 border-t border-slate-200 dark:border-slate-800 scroll-mt-28 md:scroll-mt-20">
+      <div className="mb-6 sm:mb-8">
         <div className="text-xs font-mono text-slate-500 dark:text-slate-400 mb-2">
           Closed-Loop BMS Integration · Interactive DIP Decoder &amp; Faceplate Guide
         </div>
@@ -272,7 +272,7 @@ export const BmsDipConfigurator: React.FC<BmsDipConfiguratorProps> = ({ inverter
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* Left Column: Clickable Physical DIP Switch + Interactive Front Panel Photo */}
-        <div className="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-col justify-between gap-6">
+        <div className="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 sm:p-5 flex flex-col justify-between gap-6">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
@@ -332,8 +332,8 @@ export const BmsDipConfigurator: React.FC<BmsDipConfiguratorProps> = ({ inverter
             </div>
 
             {/* Physical Red ADD DIP Block (Matches actual RuiXU red DIP housing!) */}
-            <div className="bg-slate-900 dark:bg-slate-950 rounded-xl p-4 sm:p-5 text-white border border-slate-800">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-400 mb-3">
+            <div className="bg-slate-900 dark:bg-slate-950 rounded-xl p-3 sm:p-5 text-white border border-slate-800">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs font-mono text-slate-400 mb-3">
                 <span>ADD DIP BLOCK (UP = ON / 1 · DOWN = OFF / 0)</span>
                 <span
                   className={
@@ -351,7 +351,7 @@ export const BmsDipConfigurator: React.FC<BmsDipConfiguratorProps> = ({ inverter
               </div>
 
               {/* Authentic Red Housing with 7 Clickable White Actuators */}
-              <div className="grid grid-cols-7 gap-2 sm:gap-2.5 bg-red-950/70 border border-red-800/80 rounded-lg p-3 sm:p-4">
+              <div className="grid grid-cols-7 gap-1 sm:gap-2.5 bg-red-950/70 border border-red-800/80 rounded-lg p-2 sm:p-4">
                 {dipBits.map((bit, index) => {
                   const switchNum = index + 1;
                   const isProtocolBit = switchNum >= 5;
@@ -362,19 +362,19 @@ export const BmsDipConfigurator: React.FC<BmsDipConfiguratorProps> = ({ inverter
                       onClick={() => toggleBit(index)}
                       aria-pressed={bit === 1}
                       aria-label={`Toggle DIP switch ${switchNum}, currently ${bit === 1 ? 'ON' : 'OFF'}`}
-                      className="flex flex-col items-center gap-1.5 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 rounded-md py-1"
+                      className="flex flex-col items-center gap-1 sm:gap-1.5 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 rounded-md py-1"
                     >
-                      <span className="text-[10px] font-mono text-red-200/80">ON</span>
-                      <div className="w-7 sm:w-8 h-14 bg-slate-900 rounded border border-red-700/80 group-hover:border-white/70 p-1 flex flex-col justify-between transition-colors">
+                      <span className="text-[9px] sm:text-[10px] font-mono text-red-200/80">ON</span>
+                      <div className="w-6 sm:w-8 h-12 sm:h-14 bg-slate-900 rounded border border-red-700/80 group-hover:border-white/70 p-0.5 sm:p-1 flex flex-col justify-between transition-colors">
                         <div
-                          className={`w-full h-5 rounded-xs transition-transform duration-150 ${
+                          className={`w-full h-4 sm:h-5 rounded-xs transition-transform duration-150 ${
                             bit === 1
                               ? 'bg-white translate-y-0 shadow-sm'
-                              : 'bg-slate-400/70 translate-y-6'
+                              : 'bg-slate-400/70 translate-y-5 sm:translate-y-6'
                           }`}
                         />
                       </div>
-                      <span className="text-xs font-mono font-semibold text-white tabular-nums">
+                      <span className="text-[11px] sm:text-xs font-mono font-semibold text-white tabular-nums">
                         {switchNum}
                       </span>
                       <span
@@ -504,19 +504,19 @@ export const BmsDipConfigurator: React.FC<BmsDipConfiguratorProps> = ({ inverter
         </div>
 
         {/* Right Column: Visual RJ45 Connector Pinout & Cross-Cable Verifier */}
-        <div className="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-col justify-between gap-5">
+        <div className="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 sm:p-5 flex flex-col justify-between gap-5">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
               <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-                02. Sunon12 BMS RJ45 Pinout (T568B)
+                02. {inverter.shortName} BMS RJ45 Pinout (T568B)
               </h3>
 
               {/* Straight-Through vs Rev-B Cross-Map Toggle */}
-              <div className="inline-flex items-center p-0.5 bg-slate-100 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700">
+              <div className="inline-flex flex-wrap items-center p-0.5 bg-slate-100 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700">
                 <button
                   type="button"
                   onClick={() => setCableVariant('standard-45')}
-                  className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-2 sm:px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     cableVariant === 'standard-45'
                       ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
@@ -527,7 +527,7 @@ export const BmsDipConfigurator: React.FC<BmsDipConfiguratorProps> = ({ inverter
                 <button
                   type="button"
                   onClick={() => setCableVariant('revb-78-cross')}
-                  className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-2 sm:px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     cableVariant === 'revb-78-cross'
                       ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
@@ -539,23 +539,23 @@ export const BmsDipConfigurator: React.FC<BmsDipConfiguratorProps> = ({ inverter
             </div>
 
             {/* Visual 8P8C Modular Plug Graphic */}
-            <div className="mb-4 p-3.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-              <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400 mb-2">
+            <div className="mb-4 p-2.5 sm:p-3.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+              <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] sm:text-[11px] font-mono text-slate-500 dark:text-slate-400 mb-2">
                 <span>RJ45 PLUG (TAB DOWN, CONTACTS FACING YOU)</span>
                 <span>{isRs485Mode ? 'RS485 PINS 1 & 2' : 'CAN PINS 4 & 5'}</span>
               </div>
-              <div className="grid grid-cols-8 gap-1.5">
+              <div className="grid grid-cols-8 gap-1 sm:gap-1.5">
                 {sunon12Pins.map((p) => (
                   <div
                     key={p.pin}
-                    className={`flex flex-col items-center rounded border p-1.5 ${
+                    className={`flex flex-col items-center rounded border p-1 sm:p-1.5 ${
                       p.active
                         ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-500'
                         : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 opacity-65'
                     }`}
                   >
                     <div
-                      className="w-3.5 h-6 rounded-xs border border-slate-400/50 mb-1"
+                      className="w-3 sm:w-3.5 h-5 sm:h-6 rounded-xs border border-slate-400/50 mb-1"
                       style={{
                         background: p.striped
                           ? `repeating-linear-gradient(45deg, ${p.colorHex}, ${p.colorHex} 3px, #FFFFFF 3px, #FFFFFF 6px)`

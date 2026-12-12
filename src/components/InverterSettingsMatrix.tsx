@@ -116,7 +116,7 @@ export const InverterSettingsMatrix: React.FC<InverterSettingsMatrixProps> = ({
   };
 
   return (
-    <section id="inverter-settings" className="py-12 border-t border-slate-200 dark:border-slate-800">
+    <section id="inverter-settings" className="py-10 sm:py-12 border-t border-slate-200 dark:border-slate-800 scroll-mt-28 md:scroll-mt-20">
       <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
         <div>
           <div className="text-xs font-mono text-slate-500 dark:text-slate-400 mb-2">
@@ -526,19 +526,19 @@ export const InverterSettingsMatrix: React.FC<InverterSettingsMatrixProps> = ({
             </p>
 
             <div className="space-y-2.5 text-xs">
-              <div className="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <div className="flex flex-wrap items-center justify-between gap-1.5 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
                 <span className="text-slate-600 dark:text-slate-400">Activation Window</span>
                 <span className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
                   −25°C to +5°C (≥ 0.05C)
                 </span>
               </div>
-              <div className="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <div className="flex flex-wrap items-center justify-between gap-1.5 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
                 <span className="text-slate-600 dark:text-slate-400">Shutoff Target</span>
                 <span className="font-mono font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
                   Cell Temp &gt; +12°C (53.6°F)
                 </span>
               </div>
-              <div className="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <div className="flex flex-wrap items-center justify-between gap-1.5 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
                 <span className="text-slate-600 dark:text-slate-400">
                   Bank Heater Demand ({bankSpecs.batteryCount}×)
                 </span>
@@ -546,7 +546,7 @@ export const InverterSettingsMatrix: React.FC<InverterSettingsMatrixProps> = ({
                   {bankSpecs.heaterDrawRange}
                 </span>
               </div>
-              <div className="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <div className="flex flex-wrap items-center justify-between gap-1.5 p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
                 <span className="text-slate-600 dark:text-slate-400">Discharge Envelope</span>
                 <span className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
                   −20°C to +50°C (−4°F–122°F)

@@ -345,8 +345,14 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
         </div>
       </div>
 
+      {/* Mobile pan/zoom helper */}
+      <div className="sm:hidden px-3 py-1.5 bg-slate-100/80 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 text-[11px] font-mono text-slate-600 dark:text-slate-400 flex items-center justify-between gap-2">
+        <span>Swipe schematic left/right to pan</span>
+        <span className="text-blue-600 dark:text-blue-400">Tap Focus to zoom</span>
+      </div>
+
       {/* Photorealistic Interactive Wiring Schematic Canvas */}
-      <div className="relative blueprint-grid bg-slate-50/40 dark:bg-slate-950/70 p-3 sm:p-5 overflow-x-auto">
+      <div className="relative blueprint-grid bg-slate-50/40 dark:bg-slate-950/70 p-2.5 sm:p-5 overflow-x-auto">
         {scenario !== 'loto' && (
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-600 dark:text-slate-300">
             <span className="inline-flex items-center gap-1.5 font-semibold text-blue-700 dark:text-blue-400">

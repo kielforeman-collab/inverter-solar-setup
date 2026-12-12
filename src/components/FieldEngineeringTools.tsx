@@ -91,8 +91,8 @@ export const FieldEngineeringTools: React.FC<FieldEngineeringToolsProps> = ({
   const runtimeDays = +(runtimeHours / 24).toFixed(2);
 
   return (
-    <section id="field-tools" className="py-12 border-t border-slate-200 dark:border-slate-800">
-      <div className="mb-8">
+    <section id="field-tools" className="py-10 sm:py-12 border-t border-slate-200 dark:border-slate-800 scroll-mt-28 md:scroll-mt-20">
+      <div className="mb-6 sm:mb-8">
         <div className="text-xs font-mono text-slate-500 dark:text-slate-400 mb-2">
           Field Engineering Workbench · Live NEC &amp; Commissioning Calculations
         </div>
@@ -319,38 +319,38 @@ export const FieldEngineeringTools: React.FC<FieldEngineeringToolsProps> = ({
             </div>
 
             {/* Computed Results */}
-            <div className="grid grid-cols-3 gap-2.5 mb-4">
-              <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-lg p-3">
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">Voltage Drop</div>
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5 mb-4">
+              <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-lg p-2 sm:p-3">
+                <div className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400">Voltage Drop</div>
                 <div
-                  className={`text-lg font-mono font-bold tabular-nums mt-0.5 ${
+                  className={`text-base sm:text-lg font-mono font-bold tabular-nums mt-0.5 ${
                     isDropOver2Pct ? 'text-red-600 dark:text-red-400' : 'text-emerald-700 dark:text-emerald-400'
                   }`}
                 >
                   {voltageDropPct}%
                 </div>
-                <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+                <div className="text-[10px] sm:text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
                   {voltageDropV} Vdc
                 </div>
               </div>
 
-              <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-lg p-3">
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">DC Bus Current</div>
+              <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-lg p-2 sm:p-3">
+                <div className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400">DC Bus Current</div>
                 <div
-                  className={`text-lg font-mono font-bold tabular-nums mt-0.5 ${
+                  className={`text-base sm:text-lg font-mono font-bold tabular-nums mt-0.5 ${
                     isAmpacityExceeded ? 'text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-slate-100'
                   }`}
                 >
                   {dcCurrentAmps} A
                 </div>
-                <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+                <div className="text-[10px] sm:text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
                   Max {gauge.maxAmps105C}A
                 </div>
               </div>
 
-              <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-lg p-3">
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">Cable Heat Loss</div>
-                <div className="text-lg font-mono font-bold text-slate-900 dark:text-slate-100 tabular-nums mt-0.5">
+              <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-lg p-2 sm:p-3">
+                <div className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400">Cable Heat Loss</div>
+                <div className="text-base sm:text-lg font-mono font-bold text-slate-900 dark:text-slate-100 tabular-nums mt-0.5">
                   {cableHeatLossW} W
                 </div>
                 <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
@@ -459,37 +459,37 @@ export const FieldEngineeringTools: React.FC<FieldEngineeringToolsProps> = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-2.5 mb-4">
-              <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-lg p-3">
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">Est. Runtime</div>
-                <div className="text-lg font-mono font-bold text-blue-700 dark:text-blue-400 tabular-nums mt-0.5">
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5 mb-4">
+              <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-lg p-2 sm:p-3">
+                <div className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400">Est. Runtime</div>
+                <div className="text-sm sm:text-lg font-mono font-bold text-blue-700 dark:text-blue-400 tabular-nums whitespace-nowrap mt-0.5">
                   {runtimeHours} hrs
                 </div>
-                <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+                <div className="text-[10px] sm:text-[11px] font-mono text-slate-500 dark:text-slate-400 tabular-nums">
                   ({runtimeDays} days)
                 </div>
               </div>
 
-              <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-lg p-3">
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">Effective Energy</div>
-                <div className="text-lg font-mono font-bold text-slate-900 dark:text-slate-100 tabular-nums mt-0.5">
+              <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-lg p-2 sm:p-3">
+                <div className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400">Effective Energy</div>
+                <div className="text-sm sm:text-lg font-mono font-bold text-slate-900 dark:text-slate-100 tabular-nums whitespace-nowrap mt-0.5">
                   {effectiveUsableKwh.toFixed(1)} kWh
                 </div>
-                <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                <div className="text-[10px] sm:text-[11px] font-mono text-slate-500 dark:text-slate-400">
                   90% DoD · 94% Inv
                 </div>
               </div>
 
-              <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-lg p-3">
-                <div className="text-[11px] text-slate-500 dark:text-slate-400">-H Heater Reserve</div>
+              <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-lg p-2 sm:p-3">
+                <div className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400">-H Heater Reserve</div>
                 <div
-                  className={`text-lg font-mono font-bold tabular-nums mt-0.5 ${
+                  className={`text-sm sm:text-lg font-mono font-bold tabular-nums whitespace-nowrap mt-0.5 ${
                     isHeatingNeeded ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-700 dark:text-emerald-400'
                   }`}
                 >
                   {isHeatingNeeded ? `${preheatKwh} kWh` : '0 kWh'}
                 </div>
-                <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                <div className="text-[10px] sm:text-[11px] font-mono text-slate-500 dark:text-slate-400">
                   {isHeatingNeeded ? 'Pre-Heat Mode' : 'Nominal Temp'}
                 </div>
               </div>
