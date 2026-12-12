@@ -80,7 +80,7 @@ export const INVERTER_PROFILES: InverterProfile[] = [
     gridBreakerLabel: '63A Internal Grid',
     loadBreakerLabel: '125A Main Load',
     genSmartLabel: '63A Gen / 63A Smart breakers (60A continuous)',
-    acConductorSpec: 'GRID 2/0 AWG · LOAD 1 AWG · GEN/Smart 6 AWG Copper',
+    acConductorSpec: 'GRID 2/0 AWG · LOAD 3 AWG (V1.1 manual) · GEN/Smart 6 AWG Copper',
     pvBlockNote: 'Land PV1 on the orange terminal block and PV2 on the green terminal block inside Sunon12.',
     bmsProtocolLabel: 'Pylon-CAN (Battery Type LF16, BMS Select BMS-CAN)',
     bmsProtocolShort: 'LF16 + BMS-CAN + Pylon-CAN',
@@ -97,7 +97,7 @@ export const INVERTER_PROFILES: InverterProfile[] = [
     shortName: 'RX-12K',
     tagline: '11.4 kW Grid-Tie Hybrid · 4× 16A MPPT (600V) · 200A Relay',
     topology: 'Grid-Tie / Off-Grid Hybrid',
-    enclosure: 'NEMA 4X / IP65 (Indoor/Outdoor)',
+    enclosure: 'NEMA 4X (Indoor/Outdoor)',
     certifications: 'UL1741 SB · IEEE 1547',
     dimensionsIn: '31.9" × 18.5" × 9.7"',
     heightCallout: '31.9" (810 mm)',
@@ -120,11 +120,11 @@ export const INVERTER_PROFILES: InverterProfile[] = [
     minPacksForFullPower: 3,
     idleDrawW: 35, // manual standby consumption <35 W
     battBreakerLabel: '300A Integrated Bonded',
-    battLugTorqueLabel: '9 Nm',
+    battLugTorqueLabel: '9 Nm (M10 lugs)',
     gridBreakerLabel: '200A Transfer Relay',
     loadBreakerLabel: '200A Whole-Home Pass-Through',
     genSmartLabel: '11.4 kW Gen / AC-Coupling',
-    acConductorSpec: '2/0 AWG Copper (200A Pass-Through)',
+    acConductorSpec: '2/0 AWG (200A Pass-Through) · 6 AWG / 100A (Table 5.1 Inverter Branch)',
     pvBlockNote: 'Distribute up to 4 independent strings across MPPT1–MPPT4 (16A usable / 19.2A Isc each).',
     bmsProtocolLabel: 'RUiXU / Pylon CAN (PYL)',
     bmsProtocolShort: 'Lithium (PYL / RUiXU)',
@@ -141,7 +141,7 @@ export const INVERTER_PROFILES: InverterProfile[] = [
     shortName: 'EG4 12kPV',
     tagline: '8 kW AC / 12 kW PV Hybrid · Dual 25A MPPT (600V) · NEMA 4X',
     topology: 'Grid-Tie / Off-Grid Hybrid',
-    enclosure: 'NEMA 4X / IP65 (Indoor/Outdoor)',
+    enclosure: 'NEMA 4X (Indoor/Outdoor)',
     certifications: 'UL1741 SB · IEEE 1547 · CA Rule 21',
     dimensionsIn: '29.5" × 20.5" × 11.2"',
     heightCallout: '29.5" (750 mm)',
@@ -157,7 +157,7 @@ export const INVERTER_PROFILES: InverterProfile[] = [
     minMpptStartV: 100,
     maxMpptCurrentA: 25,
     maxMpptIscA: 31,
-    mpptCurrentLabel: '25A / 25A (31A Isc)',
+    mpptCurrentLabel: '25A / 25A (41.6A total · 31A Isc)',
     maxChargeAmps: 167,
     maxDischargeAmps: 167,
     maxGridChargeAmps: 167,
@@ -169,7 +169,7 @@ export const INVERTER_PROFILES: InverterProfile[] = [
     loadBreakerLabel: '80A Passthrough · 33.3A Inverter Output',
     genSmartLabel: '80A Gen / Smart Load Port',
     acConductorSpec: 'Max 4 AWG Copper (80A terminals)',
-    pvBlockNote: 'Dual MPPTs accept up to 2 strings per tracker (25A usable / 31A Isc per MPPT, 600V max Voc).',
+    pvBlockNote: 'Dual MPPTs accept up to 2 strings per tracker (25A per MPPT / 41.6A combined total / 31A Isc, 600V max Voc).',
     bmsProtocolLabel: 'Pylon CAN (Lithium 2) / Luxpower CAN (Lithium 6)',
     bmsProtocolShort: 'Lithium 2 (Pylon) / 6 (Luxpower)',
     bmsDipNote: 'EG4 lithium brand: 0 = EG4, 2 = Pylon, 6 = Luxpower. Which protocol/DIP the RUiXU pack should present to an EG4 is unverified — confirm before commissioning.',
@@ -192,7 +192,7 @@ export const INVERTER_PROFILES: InverterProfile[] = [
     widthCallout: '20.87" (530 mm) · 104.7 lbs',
     weightLbs: 104.7,
     continuousKw: 12.0,
-    surgeLabel: '18 kW (5s) / 195A LRA',
+    surgeLabel: '15.36 kW (≈10s) / 195A LRA',
     maxPvKw: 24,
     mpptCount: 2,
     mpptWindowV: '120–385 Vdc',
@@ -343,7 +343,8 @@ export interface InstallStep {
 }
 
 export function getInstallSteps(inverter: InverterProfile): InstallStep[] {
-  const isOutdoorRated = inverter.enclosure.includes('IP65');
+  const isOutdoorRated = inverter.enclosure.includes('NEMA 4X') || inverter.enclosure.includes('IP65');
+  const hasBuiltInLcd = inverter.id !== 'rx-12k';
 
   return [
     {
@@ -358,7 +359,7 @@ export function getInstallSteps(inverter: InverterProfile): InstallStep[] {
         { label: 'RX6075177 Cabinet', value: '23.6 × 29.5 × 69.9 in (w/ Casters)' },
         { label: `${inverter.shortName} Inverter`, value: `${inverter.dimensionsIn} (${inverter.weightLbs} lbs)` },
         { label: 'RX-LFP48100H (3U)', value: '19.0 × 18.1 × 5.2 in (103.6 lbs)' },
-        { label: 'Side Panel Clearance', value: '≥ 18 in (Busbar Access)' },
+        { label: 'Side Panel Clearance', value: inverter.id === 'rx-12k' ? '≥ 19.7 in (500 mm all sides)' : '≥ 18 in (Busbar Access)' },
       ],
       checklist: [
         {
@@ -378,7 +379,9 @@ export function getInstallSteps(inverter: InverterProfile): InstallStep[] {
         },
         {
           id: 'mnt-4',
-          text: `Leave side maintenance panel clearance (≥ 18 in) to access internal 25×3 mm busbars and maintain ≥ 12 in above/below ${inverter.shortName} vents.`,
+          text: inverter.id === 'rx-12k'
+            ? 'Leave ≥ 18 in cabinet side-panel access for busbars and maintain ≥ 19.7 in (500 mm) clearance on all sides of RX-12K (manual Fig 4.5).'
+            : `Leave side maintenance panel clearance (≥ 18 in) to access internal 25×3 mm busbars and maintain ≥ 12 in above/below ${inverter.shortName} vents.`,
         },
       ],
       safetyWarning:
@@ -554,11 +557,15 @@ export function getInstallSteps(inverter: InverterProfile): InstallStep[] {
         },
         {
           id: 'com-2',
-          text: `Close the ${inverter.shortName} DC Battery Breaker (${inverter.battBreakerLabel}); confirm LCD display boots cleanly and reinstall the wiring cover.`,
+          text: hasBuiltInLcd
+            ? `Close the ${inverter.shortName} DC Battery Breaker (${inverter.battBreakerLabel}); confirm LCD display boots cleanly and reinstall the wiring cover.`
+            : `Close the ${inverter.shortName} DC Battery Breaker (${inverter.battBreakerLabel}); confirm status LEDs illuminate (no built-in LCD) and connect via ${inverter.monitoringApp}, then reinstall the wiring cover.`,
         },
         {
           id: 'com-3',
-          text: `Select Battery Type = ${inverter.bmsProtocolShort} in ${inverter.shortName} LCD; confirm real-time pack SOC % populates and ${inverter.commFaultCode} is absent.`,
+          text: hasBuiltInLcd
+            ? `Select Battery Type = ${inverter.bmsProtocolShort} in ${inverter.shortName} LCD; confirm real-time pack SOC % populates and ${inverter.commFaultCode} is absent.`
+            : `Select Battery Type = ${inverter.bmsProtocolShort} in ${inverter.monitoringApp} (Bluetooth/Wi-Fi); confirm real-time pack SOC % populates and ${inverter.commFaultCode} is absent.`,
           critical: true,
         },
         {
@@ -689,7 +696,7 @@ export function getFaultCodes(inverter: InverterProfile): FaultCodeItem[] {
       severity: 'info',
       title: 'Low-Temp Charge Pause (< 0°C) — generic guidance, not a displayed code',
       cause: 'Internal cell temperature is below freezing; BMS blocks cell charging while activating internal -H pads.',
-      meterCheck: 'Clamp DC bus while PV/Grid is active: expect 5A–9.5A per pack feeding heaters while LCD reports 0A net cell charge.',
+      meterCheck: `Clamp DC bus while PV/Grid is active: expect 5A–9.5A per pack feeding heaters while ${inverter.id === 'rx-12k' ? inverter.monitoringApp : 'LCD'} reports 0A net cell charge.`,
       fix: 'Keep PV or Grid charge source active (≥ 0.05C / ~5A per pack). Heater draws 480W/pack until cells warm past 12°C, then charging resumes automatically.',
     },
     {
@@ -739,6 +746,7 @@ export interface BootSequenceStep {
 }
 
 export function getBootSequence(inverter: InverterProfile): BootSequenceStep[] {
+  const hasBuiltInLcd = inverter.id !== 'rx-12k';
   return [
     {
       id: 'boot-slaves',
@@ -762,15 +770,19 @@ export function getBootSequence(inverter: InverterProfile): BootSequenceStep[] {
       label: `Close ${inverter.shortName} DC Battery Breaker`,
       component: `${inverter.shortName} DC Bay`,
       detail: `Close the battery DC breaker (${inverter.battBreakerLabel}) to pre-charge capacitors and boot the inverter.`,
-      expectedFeedback: 'LCD display powers on; bus voltage reads ~51–53 Vdc.',
+      expectedFeedback: hasBuiltInLcd
+        ? 'LCD display powers on; bus voltage reads ~51–53 Vdc.'
+        : `Front status LEDs illuminate (no built-in LCD); bus voltage reads ~51–53 Vdc in ${inverter.monitoringApp}.`,
     },
     {
       id: 'boot-bms',
       order: 4,
       label: `Verify ${inverter.bmsProtocolShort} & Live SOC %`,
-      component: `${inverter.shortName} LCD Menu`,
+      component: hasBuiltInLcd ? `${inverter.shortName} LCD Menu` : inverter.monitoringApp,
       detail: `Set Battery Type = ${inverter.bmsProtocolShort}. Confirm real-time SOC %, total Ah capacity, and zero ${inverter.commFaultCode} faults. Reinstall wiring cover.`,
-      expectedFeedback: 'LCD displays live SOC % and BMS charge limit (cell-temperature display on the inverter LCD is not documented).',
+      expectedFeedback: hasBuiltInLcd
+        ? 'LCD displays live SOC % and BMS charge limit (cell-temperature display on the inverter LCD is not documented).'
+        : `${inverter.monitoringApp} displays live SOC % and BMS charge limit via Bluetooth/Wi-Fi.`,
     },
     {
       id: 'boot-pv',

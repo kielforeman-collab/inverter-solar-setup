@@ -120,7 +120,10 @@ export const InverterSettingsMatrix: React.FC<InverterSettingsMatrixProps> = ({
       <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
         <div>
           <div className="text-xs font-mono text-slate-500 dark:text-slate-400 mb-2">
-            LCD &amp; {inverter.monitoringApp} Configuration · {bankSpecs.batteryCount}× RX-LFP48100H
+            {inverter.id === 'rx-12k'
+              ? `${inverter.monitoringApp} Configuration (LED-Only Chassis)`
+              : `LCD & ${inverter.monitoringApp} Configuration`}{' '}
+            · {bankSpecs.batteryCount}× RX-LFP48100H
           </div>
           <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight text-balance">
             {inverter.shortName} Inverter Settings &amp; Cold-Weather Safeguards
@@ -205,7 +208,11 @@ export const InverterSettingsMatrix: React.FC<InverterSettingsMatrixProps> = ({
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-500 dark:text-slate-400">
-                <th className="py-3 px-4">{inverter.shortName} LCD / App Parameter</th>
+                <th className="py-3 px-4">
+                  {inverter.id === 'rx-12k'
+                    ? `${inverter.shortName} Elekeeper App Parameter`
+                    : `${inverter.shortName} LCD / App Parameter`}
+                </th>
                 <th className="py-3 px-4">
                   {commMode === 'closed'
                     ? 'Closed-Loop Value (Recommended)'
