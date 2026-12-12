@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import {
   AlertTriangle,
   ArrowRight,
@@ -756,6 +757,7 @@ export default function App() {
       checkedItems={checkedItems}
       onToggleCheckItem={toggleCheckItem}
     />
+    <Analytics />
     </>
   );
 }
