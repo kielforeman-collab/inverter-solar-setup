@@ -99,7 +99,7 @@ export const InverterSettingsMatrix: React.FC<InverterSettingsMatrixProps> = ({
   };
 
   const handleCopySettings = async () => {
-    const header = `${inverter.name} LCD Config (${bankSpecs.batteryCount}x RX-LFP48100H = ${bankSpecs.nominalKwh} kWh | ${
+    const header = `${inverter.name} ${inverter.id === 'rx-12k' ? inverter.monitoringApp : 'LCD'} Config (${bankSpecs.batteryCount}x RX-LFP48100H = ${bankSpecs.nominalKwh} kWh | ${
       commMode === 'closed' ? `Closed-Loop ${inverter.bmsProtocolShort}` : 'Open-Loop User-Defined'
     })`;
     const lines = lcdSettings.map(

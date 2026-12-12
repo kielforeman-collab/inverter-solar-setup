@@ -80,7 +80,7 @@ export const INVERTER_PROFILES: InverterProfile[] = [
     gridBreakerLabel: '63A Internal Grid',
     loadBreakerLabel: '125A Main Load',
     genSmartLabel: '63A Gen / 63A Smart breakers (60A continuous)',
-    acConductorSpec: 'GRID 2/0 AWG · LOAD 3 AWG (V1.1 manual) · GEN/Smart 6 AWG Copper',
+    acConductorSpec: 'GRID 2/0 AWG · LOAD 1 AWG · GEN/Smart 6 AWG Copper (V1.2 Table 4-3)',
     pvBlockNote: 'Land PV1 on the orange terminal block and PV2 on the green terminal block inside Sunon12.',
     bmsProtocolLabel: 'Pylon-CAN (Battery Type LF16, BMS Select BMS-CAN)',
     bmsProtocolShort: 'LF16 + BMS-CAN + Pylon-CAN',
@@ -124,7 +124,7 @@ export const INVERTER_PROFILES: InverterProfile[] = [
     gridBreakerLabel: '200A Transfer Relay',
     loadBreakerLabel: '200A Whole-Home Pass-Through',
     genSmartLabel: '11.4 kW Gen / AC-Coupling',
-    acConductorSpec: '2/0 AWG (200A Pass-Through) · 6 AWG / 100A (Table 5.1 Inverter Branch)',
+    acConductorSpec: 'LOAD/GRID 2/0 AWG (200A Pass-Through) · GEN 2 AWG Copper',
     pvBlockNote: 'Distribute up to 4 independent strings across MPPT1–MPPT4 (16A usable / 19.2A Isc each).',
     bmsProtocolLabel: 'RUiXU / Pylon CAN (PYL)',
     bmsProtocolShort: 'Lithium (PYL / RUiXU)',
@@ -192,7 +192,7 @@ export const INVERTER_PROFILES: InverterProfile[] = [
     widthCallout: '20.87" (530 mm) · 104.7 lbs',
     weightLbs: 104.7,
     continuousKw: 12.0,
-    surgeLabel: '15.36 kW (≈10s) / 195A LRA',
+    surgeLabel: '15.36 kW (≈10s, battery only) / 195A LRA',
     maxPvKw: 24,
     mpptCount: 2,
     mpptWindowV: '120–385 Vdc',
@@ -359,7 +359,14 @@ export function getInstallSteps(inverter: InverterProfile): InstallStep[] {
         { label: 'RX6075177 Cabinet', value: '23.6 × 29.5 × 69.9 in (w/ Casters)' },
         { label: `${inverter.shortName} Inverter`, value: `${inverter.dimensionsIn} (${inverter.weightLbs} lbs)` },
         { label: 'RX-LFP48100H (3U)', value: '19.0 × 18.1 × 5.2 in (103.6 lbs)' },
-        { label: 'Side Panel Clearance', value: inverter.id === 'rx-12k' ? '≥ 19.7 in (500 mm all sides)' : '≥ 18 in (Busbar Access)' },
+        { label: 'Cabinet Side Panel Clearance', value: '≥ 18 in (Busbar Access)' },
+        {
+          label: `${inverter.shortName} Clearance`,
+          value:
+            inverter.id === 'rx-12k'
+              ? '≥ 19.7 in (500 mm recommended, OEM guidance)'
+              : '≥ 12 in above/below vents',
+        },
       ],
       checklist: [
         {
@@ -380,7 +387,7 @@ export function getInstallSteps(inverter: InverterProfile): InstallStep[] {
         {
           id: 'mnt-4',
           text: inverter.id === 'rx-12k'
-            ? 'Leave ≥ 18 in cabinet side-panel access for busbars and maintain ≥ 19.7 in (500 mm) clearance on all sides of RX-12K (manual Fig 4.5).'
+            ? 'Leave ≥ 18 in cabinet side-panel access for busbars and maintain ≥ 19.7 in (500 mm) clearance around the RX-12K (recommended OEM guidance; the RX-12K manual requires sufficient clearance).'
             : `Leave side maintenance panel clearance (≥ 18 in) to access internal 25×3 mm busbars and maintain ≥ 12 in above/below ${inverter.shortName} vents.`,
         },
       ],

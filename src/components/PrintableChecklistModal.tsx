@@ -173,7 +173,11 @@ export const PrintableChecklistModal: React.FC<PrintableChecklistModalProps> = (
       lines.push('');
     });
 
-    lines.push('BMS & INVERTER LCD QUICK REFERENCE');
+    lines.push(
+      inverter.id === 'rx-12k'
+        ? 'BMS & INVERTER APP SETTINGS QUICK REFERENCE (LED/Elekeeper only, no built-in LCD)'
+        : 'BMS & INVERTER LCD QUICK REFERENCE'
+    );
     lines.push(`- Master Pack #1 Protocol: ${inverter.bmsDipNote}`);
     lines.push('- Slave Packs (#2-#10) ADD DIP: All OFF (Factory Default)');
     lines.push(`- Master C-UP -> ${inverter.shortName} BMS/CAN Port: Pin 4 (CAN-H), Pin 5 (CAN-L)`);
@@ -452,7 +456,7 @@ export const PrintableChecklistModal: React.FC<PrintableChecklistModalProps> = (
 
     <div class="spec-strip">
       <div><div class="meta-label">Recommended DC Wire</div><div class="meta-val mono">${escapeHtml(bankSpecs.recommendedBusAwg)}</div></div>
-      <div><div class="meta-label">LCD Charge Setting</div><div class="meta-val mono">${bankSpecs.recommendedChargeAmps}A Rec (${bankSpecs.maxChargeAmps}A Max)</div></div>
+      <div><div class="meta-label">${inverter.id === 'rx-12k' ? 'App' : 'LCD'} Charge Setting</div><div class="meta-val mono">${bankSpecs.recommendedChargeAmps}A Rec (${bankSpecs.maxChargeAmps}A Max)</div></div>
       <div><div class="meta-label">Busbar &amp; Inverter Lug Torque</div><div class="meta-val mono">300A Cu · ${escapeHtml(inverter.battLugTorqueLabel)}</div></div>
       <div><div class="meta-label">Est. Cabinet Load</div><div class="meta-val mono">${bankSpecs.totalWeightLbs.toLocaleString()} lbs (${bankSpecs.floorLoadPsf} psf)</div></div>
     </div>
@@ -460,7 +464,7 @@ export const PrintableChecklistModal: React.FC<PrintableChecklistModalProps> = (
     ${stepsHtml}
 
     <div class="ref-section">
-      <h3>BMS DIP Addressing &amp; ${escapeHtml(inverter.shortName)} LCD Settings (${bankSpecs.batteryCount} Packs)</h3>
+      <h3>BMS DIP Addressing &amp; ${escapeHtml(inverter.shortName)} ${inverter.id === 'rx-12k' ? 'App' : 'LCD'} Settings (${bankSpecs.batteryCount} Packs)</h3>
       <p style="margin:0 0 8px 0;font-size:11px;">
         <strong>Master Pack #1 ADD DIP (Bits 5-6-7):</strong> <span class="mono">OFF-ON-OFF (0-1-0)</span> ·
         <strong>Slaves (#2–#10):</strong> <span class="mono">All OFF</span> ·
@@ -702,7 +706,9 @@ export const PrintableChecklistModal: React.FC<PrintableChecklistModalProps> = (
               </div>
             </div>
             <div>
-              <div className="text-[10px] font-mono uppercase text-slate-500">LCD Charge Current</div>
+              <div className="text-[10px] font-mono uppercase text-slate-500">
+                {inverter.id === 'rx-12k' ? 'App Charge Current' : 'LCD Charge Current'}
+              </div>
               <div className="font-mono font-semibold text-blue-700 mt-0.5 tabular-nums">
                 {bankSpecs.recommendedChargeAmps}A Rec ({bankSpecs.maxChargeAmps}A Max)
               </div>
@@ -790,10 +796,11 @@ export const PrintableChecklistModal: React.FC<PrintableChecklistModalProps> = (
             })}
           </div>
 
-          {/* Quick Reference: BMS DIP + LCD Matrix */}
+          {/* Quick Reference: BMS DIP + settings matrix */}
           <div className="border border-slate-300 rounded-lg p-4 print-break-inside-avoid">
             <h3 className="text-sm font-bold text-slate-900 mb-2">
-              BMS Addressing &amp; {inverter.shortName} LCD Parameters ({bankSpecs.batteryCount} Packs)
+              BMS Addressing &amp; {inverter.shortName}{' '}
+              {inverter.id === 'rx-12k' ? 'App' : 'LCD'} Parameters ({bankSpecs.batteryCount} Packs)
             </h3>
             <p className="text-xs text-slate-700 mb-3">
               <strong>Master Pack #1 ADD DIP (Bits 5-6-7):</strong>{' '}
