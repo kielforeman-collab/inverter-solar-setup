@@ -11,7 +11,7 @@ import {
   Sun,
   Zap,
 } from 'lucide-react';
-import { BankSpecs, StepId } from '../data/systemData';
+import { BankSpecs, InverterProfile, StepId } from '../data/systemData';
 
 export interface LayerToggles {
   dcPower: boolean;
@@ -44,6 +44,7 @@ interface InspectableWire {
 }
 
 interface WiringDiagramStageProps {
+  inverter: InverterProfile;
   activeStep: StepId;
   bankSpecs: BankSpecs;
   layers: LayerToggles;
@@ -52,6 +53,7 @@ interface WiringDiagramStageProps {
 }
 
 export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
+  inverter,
   activeStep,
   bankSpecs,
   layers,
@@ -85,53 +87,51 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
     },
     'bms-can-link': {
       id: 'bms-can-link',
-      label: 'Closed-Loop CAN Cable (Master C-UP → Sunon12)',
+      label: `Closed-Loop CAN Cable (Master C-UP → ${inverter.shortName})`,
       layer: 'comms',
       conductor: 'Shielded CAT5e / CAT6 (RJ45)',
       protection: 'Auto 120Ω CAN Termination',
-      torqueOrPinout: 'Sunon12 Pin 4 (CAN-H) / Pin 5 (CAN-L)',
-      safetyNote:
-        'Plug into Master Pack #1 C-UP (top RJ45) and Sunon12 green comms PCB CAN jack. Verify Pins 4/5 mapping before boot to prevent Error 49.',
+      torqueOrPinout: `${inverter.shortName} Pin 4 (CAN-H) / Pin 5 (CAN-L)`,
+      safetyNote: `Plug into Master Pack #1 C-UP (top RJ45) and ${inverter.shortName} BMS/CAN jack. Verify Pins 4/5 mapping before boot to prevent ${inverter.commFaultCode}.`,
     },
     'bms-daisy-chain': {
       id: 'bms-daisy-chain',
       label: 'Inter-Battery Daisy Chain (C-DOWN → C-UP)',
       layer: 'comms',
       conductor: 'Standard T568B Patch Cable',
-      protection: 'Master ADD 5-6-7 = 0-1-0 · Slaves OFF',
+      protection: inverter.bmsProtocolShort,
       torqueOrPinout: 'Master C-DOWN → Slave C-UP (#2–#10)',
       safetyNote:
         'Power down the entire RX6075177 rack before changing red ADD DIP switches. Boot Slave packs (#2–#10) first, then Master Pack #1.',
     },
     'pv-strings': {
       id: 'pv-strings',
-      label: 'Dual-MPPT Solar Strings (PV1 & PV2)',
+      label: `${inverter.mpptCount}-MPPT Solar Strings (${inverter.maxPvKw} kW Max)`,
       layer: 'solarPv',
       conductor: '10 AWG PV Wire (Double-Insulated)',
-      protection: '600V 40A DC Isolator + Type 2 SPD',
-      torqueOrPinout: '90–450V MPPT · 500V Max Voc · 32A/MPPT',
-      safetyNote:
-        'Land PV1 on the orange terminal block and PV2 on the green terminal block inside Sunon12. Confirm winter cold Voc stays strictly < 500 Vdc.',
+      protection: '600V DC Isolator + Type 2 SPD',
+      torqueOrPinout: `${inverter.mpptWindowV} · ${inverter.maxPvVoc}V Max Voc · ${inverter.mpptCurrentLabel}`,
+      safetyNote: `${inverter.pvBlockNote} Confirm winter cold Voc stays strictly < ${inverter.maxPvVoc} Vdc.`,
     },
     'ac-grid-load': {
       id: 'ac-grid-load',
       label: 'Split-Phase AC Grid & Load (120V/240V)',
       layer: 'acGround',
-      conductor: '6 AWG Copper (L1, L2, N, PE)',
-      protection: '63A Grid / 125A Main Load Breaker',
+      conductor: inverter.acConductorSpec,
+      protection: `${inverter.gridBreakerLabel} / ${inverter.loadBreakerLabel}`,
       torqueOrPinout: 'L1 / L2 (120V ea, 240V L-L) + N + PE',
       safetyNote:
         'Maintain a single Neutral-to-Ground bond at the main service disconnect; do not double-bond inside backup subpanels.',
     },
     'ac-gen-smart': {
       id: 'ac-gen-smart',
-      label: 'Generator Input & Smart Load (60A)',
+      label: `Generator Input & Smart Load (${inverter.genSmartLabel})`,
       layer: 'acGround',
-      conductor: '6 AWG Copper + 18 AWG Dry-Contact',
-      protection: '60A Integrated GEN / Smart Breaker',
+      conductor: `${inverter.acConductorSpec} + 18 AWG Dry-Contact`,
+      protection: inverter.genSmartLabel,
       torqueOrPinout: 'GEN Port (120V/240V) · 2-Wire Auto Start',
       safetyNote:
-        'Never connect a generator to the LOAD output terminals. Wire backup generators exclusively to the dedicated 60A GEN block.',
+        'Never connect a generator to the LOAD output terminals. Wire backup generators exclusively to the dedicated GEN block.',
     },
     'pe-ground': {
       id: 'pe-ground',
@@ -139,9 +139,8 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
       layer: 'acGround',
       conductor: '6 AWG Bare or Green Copper',
       protection: 'Continuous Bond to Main EGC Bus',
-      torqueOrPinout: 'Sunon12 PE Lug + Cabinet & Pack Grounds',
-      safetyNote:
-        'Bond Sunon12 Ground PE lug, PV racking, DC isolator housing, RX6075177 steel cabinet, and each battery earth screw to the building EGC.',
+      torqueOrPinout: `${inverter.shortName} PE Lug + Cabinet & Pack Grounds`,
+      safetyNote: `Bond ${inverter.shortName} Ground PE lug, PV racking, DC isolator housing, RX6075177 steel cabinet, and each battery earth screw to the building EGC.`,
     },
   };
 
@@ -324,7 +323,7 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
           {(
             [
               { id: 'full', label: 'Full' },
-              { id: 'inverter', label: 'Sunon12' },
+              { id: 'inverter', label: inverter.shortName },
               { id: 'dc-bus', label: 'DC Bus' },
               { id: 'battery-stack', label: 'Rack' },
             ] as { id: FocusView; label: string }[]
@@ -437,33 +436,123 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
               textAnchor="middle"
               className="fill-slate-500 dark:fill-slate-400 text-[10px] font-mono"
             >
-              CLEARANCE: ≥ 12 IN TOP/BOT · ≥ 8 IN SIDES · 84.9 LBS
+              CLEARANCE: ≥ 12 IN TOP/BOT · ≥ 8 IN SIDES · {inverter.weightLbs} LBS
             </text>
           </g>
 
-          {/* REAL RUIXU SUNON12 12kW INVERTER (Unstretched Open Wiring Bay Photo) */}
+          {/* SELECTED INVERTER (Open Wiring Bay Schematic) */}
           <g filter="url(#sch-shadow)">
-            <rect
-              x="64"
-              y="48"
-              width="290"
-              height="432"
-              rx="10"
-              fill="#FFFFFF"
-              stroke="#94A3B8"
-              strokeWidth="1.2"
-            />
-            <image
-              href={SUNON12_OPEN_IMG}
-              x="32"
-              y="22"
-              width="354"
-              height="484"
-              preserveAspectRatio="xMidYMid meet"
-              clipPath="url(#sch-sunon12-clip)"
-            />
+            {inverter.hasPhotoRender ? (
+              <>
+                <rect
+                  x="64"
+                  y="48"
+                  width="290"
+                  height="432"
+                  rx="10"
+                  fill="#FFFFFF"
+                  stroke="#94A3B8"
+                  strokeWidth="1.2"
+                />
+                <image
+                  href={SUNON12_OPEN_IMG}
+                  x="32"
+                  y="22"
+                  width="354"
+                  height="484"
+                  preserveAspectRatio="xMidYMid meet"
+                  clipPath="url(#sch-sunon12-clip)"
+                />
+              </>
+            ) : (
+              <g>
+                <rect
+                  x="64"
+                  y="48"
+                  width="290"
+                  height="432"
+                  rx="10"
+                  fill="#F8FAFC"
+                  stroke="#64748B"
+                  strokeWidth="1.5"
+                />
+                {/* Accent Stripe */}
+                <rect x="64" y="68" width="290" height="4" fill={inverter.chassisAccent} />
+                {/* Upper Enclosure Details */}
+                <text x="209" y="96" textAnchor="middle" className="fill-slate-500 text-[10px] font-mono font-semibold">
+                  {inverter.topology.toUpperCase()} · {inverter.enclosure}
+                </text>
+                {/* Rotary PV Switch */}
+                <circle cx="110" cy="145" r="18" fill="#DC2626" stroke="#7F1D1D" strokeWidth="2" />
+                <line x1="100" y1="145" x2="120" y2="145" stroke="#FFFFFF" strokeWidth="3.5" strokeLinecap="round" />
+                <text x="110" y="175" textAnchor="middle" className="fill-red-700 text-[9px] font-mono font-bold">
+                  DC PV SW
+                </text>
 
-            {/* Live Dynamic LCD Screen Readout Over Sunon12 Black Bezel */}
+                {/* Open Lower Wiring Bay */}
+                <rect x="78" y="218" width="262" height="248" rx="6" fill="#1E293B" stroke="#475569" strokeWidth="1.2" />
+                {/* Battery Breaker + BMS PCB + AC Breaker Blocks */}
+                <rect x="90" y="232" width="76" height="58" rx="4" fill="#DC2626" />
+                <text x="128" y="256" textAnchor="middle" className="fill-white text-[10px] font-mono font-bold">
+                  BATT DC BRK
+                </text>
+                <text x="128" y="272" textAnchor="middle" className="fill-red-100 text-[9px] font-mono">
+                  {inverter.battBreakerLabel.split(' ')[0]}
+                </text>
+
+                <rect x="176" y="232" width="68" height="58" rx="4" fill="#15803D" />
+                <text x="210" y="256" textAnchor="middle" className="fill-white text-[10px] font-mono font-bold">
+                  BMS CAN
+                </text>
+                <text x="210" y="272" textAnchor="middle" className="fill-emerald-100 text-[8.5px] font-mono">
+                  P4/P5 RJ45
+                </text>
+
+                <rect x="254" y="232" width="74" height="58" rx="4" fill="#334155" stroke="#64748B" />
+                <text x="291" y="256" textAnchor="middle" className="fill-white text-[10px] font-mono font-bold">
+                  AC BAY
+                </text>
+                <text x="291" y="272" textAnchor="middle" className="fill-slate-200 text-[8.5px] font-mono">
+                  {inverter.gridBreakerLabel.split(' ')[0]}
+                </text>
+
+                {/* MPPT Input Strip */}
+                <rect x="90" y="302" width="238" height="44" rx="4" fill="#0F172A" stroke="#F59E0B" />
+                <text x="209" y="321" textAnchor="middle" className="fill-amber-400 text-[10px] font-mono font-bold">
+                  {inverter.mpptCount}× MPPT PV TERMINAL BLOCK ({inverter.maxPvVoc}V MAX)
+                </text>
+                <text x="209" y="336" textAnchor="middle" className="fill-slate-300 text-[9px] font-mono">
+                  {inverter.mpptWindowV} · {inverter.mpptCurrentLabel}
+                </text>
+
+                {/* Bottom Lugs */}
+                <rect x="90" y="358" width="112" height="94" rx="4" fill="#0F172A" stroke="#475569" />
+                <circle cx="122" cy="396" r="10" fill="#DC2626" />
+                <circle cx="170" cy="396" r="10" fill="#020617" stroke="#94A3B8" strokeWidth="1.5" />
+                <text x="146" y="426" textAnchor="middle" className="fill-slate-200 text-[9.5px] font-mono font-semibold">
+                  BATT+ / BATT−
+                </text>
+                <text x="146" y="440" textAnchor="middle" className="fill-slate-400 text-[8.5px] font-mono">
+                  M8 · 10–12 Nm
+                </text>
+
+                <rect x="212" y="358" width="116" height="94" rx="4" fill="#0F172A" stroke="#475569" />
+                <text x="270" y="384" textAnchor="middle" className="fill-sky-300 text-[10px] font-mono font-bold">
+                  GRID · LOAD · GEN
+                </text>
+                <text x="270" y="402" textAnchor="middle" className="fill-slate-200 text-[9px] font-mono">
+                  L1 / L2 / N / PE
+                </text>
+                <text x="270" y="420" textAnchor="middle" className="fill-emerald-400 text-[8.5px] font-mono">
+                  {inverter.loadBreakerLabel}
+                </text>
+                <text x="270" y="436" textAnchor="middle" className="fill-slate-400 text-[8px] font-mono">
+                  120V/240V Split-Phase
+                </text>
+              </g>
+            )}
+
+            {/* Live Dynamic LCD Screen Readout */}
             <rect
               x="166"
               y="122"
@@ -489,7 +578,7 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
             <rect x="64" y="48" width="290" height="20" rx="10" fill="rgba(15, 23, 42, 0.88)" />
             <rect x="64" y="58" width="290" height="10" fill="rgba(15, 23, 42, 0.88)" />
             <text x="76" y="61.5" className="fill-white text-[10px] font-mono font-bold">
-              RUiXU SUNON12 (12 kW · UL1741)
+              {inverter.name.toUpperCase()} ({inverter.continuousKw} kW · {inverter.certifications.split(' · ')[0]})
             </text>
             <text x="344" y="61.5" textAnchor="end" className="fill-sky-300 text-[9px] font-mono">
               OPEN BAY
@@ -513,20 +602,20 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
               strokeWidth={selectedWireId === 'pv-strings' ? '2.5' : '1.5'}
             />
             <text x="42" y="606" className="fill-slate-900 dark:fill-slate-100 text-[12px] font-semibold">
-              Dual-MPPT Solar PV
+              {inverter.mpptCount}-MPPT Solar PV ({inverter.maxPvKw} kW)
             </text>
             <text x="42" y="622" className="fill-slate-500 dark:fill-slate-400 text-[10px] font-mono">
-              PV1 (Orange) · PV2 (Green)
+              {inverter.mpptCount === 4 ? 'PV1–PV4 Independent' : 'PV1 & PV2 Dual MPPT'}
             </text>
             <rect x="42" y="633" width="146" height="22" rx="4" fill="#FEF3C7" stroke="#F59E0B" />
             <text x="115" y="647.5" textAnchor="middle" className="fill-amber-900 text-[10px] font-mono font-semibold">
-              90–450V · &lt;500V Voc
+              {inverter.mpptWindowV.replace(' Vdc', 'V')} · &lt;{inverter.maxPvVoc}V Voc
             </text>
             <text x="42" y="675" className="fill-slate-600 dark:fill-slate-400 text-[10px] font-mono">
-              600V 40A DC Isolator
+              600V DC Isolator + SPD
             </text>
             <text x="42" y="691" className="fill-slate-600 dark:fill-slate-400 text-[10px] font-mono">
-              + Type 2 DC SPD · 32A/MPPT
+              {inverter.mpptCurrentLabel}
             </text>
 
             {/* PV1 & PV2 Conductors rising into real Sunon12 bottom knockouts */}

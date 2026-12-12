@@ -1,5 +1,10 @@
 import React, { useState } from 'react';
 import { AlertTriangle, Cable, CheckCircle2, HelpCircle } from 'lucide-react';
+import { InverterProfile } from '../data/systemData';
+
+interface BmsDipConfiguratorProps {
+  inverter: InverterProfile;
+}
 
 type CableVariant = 'standard-45' | 'revb-78-cross';
 
@@ -42,7 +47,7 @@ const PANEL_HOTSPOTS: PanelHotspot[] = [
     yPercent: 77,
     role: 'Auxiliary Alarm / External Relay',
     detail:
-      'Potential-free dry contact outputs for external alarms or BMS signaling. Leave unconnected during standard Sunon12 CAN commissioning.',
+      'Potential-free dry contact outputs for external alarms or BMS signaling. Leave unconnected during standard CAN commissioning.',
   },
   {
     id: 'rst-ms',
@@ -62,7 +67,7 @@ const PANEL_HOTSPOTS: PanelHotspot[] = [
     yPercent: 71,
     role: 'CAN Inverter Link & Inter-Pack Chain',
     detail:
-      'On Master Pack #1, plug Sunon12 BMS cable into C-UP (top). Daisy-chain C-DOWN (bottom) → Slave #2 C-UP (top) all the way down to Pack #10.',
+      'On Master Pack #1, plug the inverter BMS cable into C-UP (top). Daisy-chain C-DOWN (bottom) → Slave #2 C-UP (top) all the way down to Pack #10.',
   },
   {
     id: 'add-dip',
@@ -72,7 +77,7 @@ const PANEL_HOTSPOTS: PanelHotspot[] = [
     yPercent: 77,
     role: 'BMS Protocol Selector (Bits 5-6-7)',
     detail:
-      'Only modify while powered OFF. Master Pack #1 = 0-1-0 (Bit 6 ON) for Sunon12 Pylon CAN. Leave all Slave packs (#2–#10) ALL OFF.',
+      'Only modify while powered OFF. Master Pack #1 = 0-1-0 (Bit 6 ON) for Pylon/Luxpower CAN. Leave all Slave packs (#2–#10) ALL OFF.',
   },
   {
     id: 'status-leds',
@@ -106,7 +111,7 @@ const PANEL_HOTSPOTS: PanelHotspot[] = [
   },
 ];
 
-export const BmsDipConfigurator: React.FC = () => {
+export const BmsDipConfigurator: React.FC<BmsDipConfiguratorProps> = ({ inverter }) => {
   // Interactive 7-bit DIP state: default Master Pylon CAN = [0,0,0,0,0,1,0]
   const [dipBits, setDipBits] = useState<number[]>([0, 0, 0, 0, 0, 1, 0]);
   const [cableVariant, setCableVariant] = useState<CableVariant>('standard-45');
@@ -123,10 +128,9 @@ export const BmsDipConfigurator: React.FC = () => {
     if (patternKey === '0000010') {
       return {
         status: 'valid' as const,
-        badge: 'Sunon12 Recommended (Master)',
-        title: 'Master Pack #1 — Pylon CAN Protocol (0-1-0)',
-        detail:
-          'Bits 5-6-7 = OFF-ON-OFF. Optimal closed-loop CAN 500 kbps handshake for RuiXU Sunon12 (Battery Type = Lithium / PYL). Press RST or power-cycle after setting.',
+        badge: `${inverter.shortName} Recommended (Master)`,
+        title: `Master Pack #1 — ${inverter.bmsProtocolLabel} (0-1-0)`,
+        detail: `Bits 5-6-7 = OFF-ON-OFF. Optimal closed-loop CAN 500 kbps handshake for ${inverter.name} (Battery Type = ${inverter.bmsProtocolShort}). Press RST or power-cycle after setting.`,
       };
     }
     if (patternKey === '0000000') {
@@ -143,8 +147,7 @@ export const BmsDipConfigurator: React.FC = () => {
         status: 'warning' as const,
         badge: 'Alt Protocol (Victron/SMA)',
         title: 'Protocol 1 — Victron / SMA CAN (0-0-1)',
-        detail:
-          'Targets Victron GX or SMA Sunny Island CAN buses. For a RuiXU Sunon12 inverter, switch Bit 6 ON and Bit 7 OFF (0-1-0) to avoid Error 49.',
+        detail: `Targets Victron GX or SMA Sunny Island CAN buses. For a ${inverter.name} inverter, switch Bit 6 ON and Bit 7 OFF (0-1-0) to avoid ${inverter.commFaultCode}.`,
       };
     }
     if (patternKey === '1000000') {
@@ -152,16 +155,14 @@ export const BmsDipConfigurator: React.FC = () => {
         status: 'warning' as const,
         badge: 'RS485 Fallback',
         title: 'RS485 Serial Mode (Bit 1 ON)',
-        detail:
-          'Uses Sunon12 Pins 1 & 2 (RS485-B/A). Only use if CAN bus is unavailable; verify firmware baud rate (9600/115200 bps) and pin mapping.',
+        detail: `Uses ${inverter.shortName} Pins 1 & 2 (RS485-B/A). Only use if CAN bus is unavailable; verify firmware baud rate (9600/115200 bps) and pin mapping.`,
       };
     }
     return {
       status: 'error' as const,
-      badge: 'Error 49 Risk',
-      title: `Unrecognized Sunon12 DIP Pattern (${dipBits.slice(4).join('-')})`,
-      detail:
-        'This manual switch combination does not match Sunon12 Pylon CAN (0-1-0) or Slave Default (0-0-0) and will trigger Error 49 BMS fault. Click a preset above to fix.',
+      badge: `${inverter.commFaultCode} Risk`,
+      title: `Unrecognized ${inverter.shortName} DIP Pattern (${dipBits.slice(4).join('-')})`,
+      detail: `This manual switch combination does not match ${inverter.shortName} closed-loop CAN (0-1-0) or Slave Default (0-0-0) and will trigger ${inverter.commFaultCode}. Click a preset above to fix.`,
     };
   };
 
@@ -576,7 +577,7 @@ export const BmsDipConfigurator: React.FC = () => {
                   <tr className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-500 dark:text-slate-400">
                     <th className="py-2.5 px-3">Pin</th>
                     <th className="py-2.5 px-3">T568B Wire</th>
-                    <th className="py-2.5 px-3">Sunon12 Port</th>
+                    <th className="py-2.5 px-3">{inverter.shortName} Port</th>
                     <th className="py-2.5 px-3">Master Battery Side</th>
                   </tr>
                 </thead>
@@ -623,7 +624,7 @@ export const BmsDipConfigurator: React.FC = () => {
               <div>
                 <span className="font-semibold">Auto 120Ω CAN Termination &amp; Daisy Chain: </span>
                 RuiXU RX-LFP48100H BMS boards include internal auto-adjusting 120Ω CAN termination.
-                Connect Master Pack #1 <span className="font-mono">C-UP</span> (top RJ45) to the Sunon12 BMS port,
+                Connect Master Pack #1 <span className="font-mono">C-UP</span> (top RJ45) to the {inverter.shortName} BMS port,
                 then daisy-chain <span className="font-mono">C-DOWN</span> → next pack&apos;s{' '}
                 <span className="font-mono">C-UP</span> down to Pack #10 using standard straight-through T568B cables.
               </div>
@@ -632,8 +633,8 @@ export const BmsDipConfigurator: React.FC = () => {
             <div className="p-3.5 rounded-lg bg-amber-50/90 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-900/60 text-xs text-amber-950 dark:text-amber-200 leading-relaxed flex items-start gap-2.5">
               <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
               <div>
-                <span className="font-semibold">Batch Revision Pinout Verification (Error 49): </span>
-                Sunon12 expects <span className="font-mono">Pin 4 (CAN-H) / Pin 5 (CAN-L)</span>. Some RX-LFP48100H
+                <span className="font-semibold">Batch Revision Pinout Verification ({inverter.commFaultCode}): </span>
+                {inverter.shortName} expects <span className="font-mono">Pin 4 (CAN-H) / Pin 5 (CAN-L)</span>. Some RX-LFP48100H
                 hardware batches map CAN-H/L on <span className="font-mono">Pins 7 &amp; 8</span> and include a labeled
                 RUiXU inverter cable. Toggle &ldquo;Rev-B Cross&rdquo; above if crimping a custom field adapter.
               </div>

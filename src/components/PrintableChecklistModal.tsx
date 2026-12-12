@@ -12,14 +12,17 @@ import {
 } from 'lucide-react';
 import {
   BankSpecs,
-  BOOT_SEQUENCE,
-  INSTALL_STEPS,
-  LCD_SETTINGS,
+  getBootSequence,
+  getInstallSteps,
+  getLcdSettings,
+  InverterProfile,
+  LcdSettingRow,
 } from '../data/systemData';
 
 interface PrintableChecklistModalProps {
   isOpen: boolean;
   onClose: () => void;
+  inverter: InverterProfile;
   bankSpecs: BankSpecs;
   checkedItems: Record<string, boolean>;
   onToggleCheckItem: (id: string) => void;
@@ -35,7 +38,7 @@ function escapeHtml(value: string): string {
 }
 
 function formatLcdValue(
-  row: (typeof LCD_SETTINGS)[number],
+  row: LcdSettingRow,
   bankSpecs: BankSpecs
 ): string {
   if (row.dynamicField === 'chargeCurrent') {
@@ -50,6 +53,7 @@ function formatLcdValue(
 export const PrintableChecklistModal: React.FC<PrintableChecklistModalProps> = ({
   isOpen,
   onClose,
+  inverter,
   bankSpecs,
   checkedItems,
   onToggleCheckItem,
@@ -89,11 +93,15 @@ export const PrintableChecklistModal: React.FC<PrintableChecklistModalProps> = (
 
   if (!isOpen) return null;
 
-  const totalItems = INSTALL_STEPS.reduce(
+  const installSteps = getInstallSteps(inverter);
+  const lcdSettings = getLcdSettings(inverter);
+  const bootSequence = getBootSequence(inverter);
+
+  const totalItems = installSteps.reduce(
     (acc, step) => acc + step.checklist.length,
     0
   );
-  const completedItems = INSTALL_STEPS.reduce(
+  const completedItems = installSteps.reduce(
     (acc, step) =>
       acc + step.checklist.filter((item) => Boolean(checkedItems[item.id])).length,
     0
@@ -130,14 +138,15 @@ export const PrintableChecklistModal: React.FC<PrintableChecklistModalProps> = (
 
   const buildPlainTextChecklist = (): string => {
     const lines: string[] = [];
-    lines.push('RUIXU SUNON12 & RX-LFP48100H FIELD COMMISSIONING CHECKLIST');
+    lines.push(`${inverter.name.toUpperCase()} & RX-LFP48100H FIELD COMMISSIONING CHECKLIST`);
     lines.push('================================================================');
     lines.push(`Site / Project : ${siteName || '____________________________'}`);
     lines.push(`Installer      : ${installerName || '____________________________'}`);
     lines.push(`Date           : ${installDate || '____________________________'}`);
-    lines.push(`Sunon12 S/N    : ${serialNumber || '____________________________'}`);
+    lines.push(`${inverter.shortName} S/N    : ${serialNumber || '____________________________'}`);
     lines.push('');
     lines.push('SYSTEM CONFIGURATION');
+    lines.push(`- Inverter     : ${inverter.name} (${inverter.continuousKw} kW ${inverter.topology} · ${inverter.maxPvVoc}V Max Voc)`);
     lines.push(
       `- Battery Bank : ${bankSpecs.batteryCount}x RX-LFP48100H (${bankSpecs.nominalKwh} kWh nominal / ${bankSpecs.usableKwh} kWh usable)`
     );
@@ -151,7 +160,7 @@ export const PrintableChecklistModal: React.FC<PrintableChecklistModalProps> = (
     );
     lines.push('');
 
-    INSTALL_STEPS.forEach((step) => {
+    installSteps.forEach((step) => {
       lines.push(`STEP ${step.number}: ${step.title.toUpperCase()} (${step.estimatedTime})`);
       lines.push(`Tools: ${step.toolsRequired.join(', ')}`);
       step.checklist.forEach((item) => {
@@ -165,15 +174,15 @@ export const PrintableChecklistModal: React.FC<PrintableChecklistModalProps> = (
     });
 
     lines.push('BMS & INVERTER LCD QUICK REFERENCE');
-    lines.push('- Master Pack #1 ADD DIP (Bits 5-6-7): OFF - ON - OFF (0-1-0 = Pylon CAN)');
+    lines.push(`- Master Pack #1 Protocol: ${inverter.bmsDipNote}`);
     lines.push('- Slave Packs (#2-#10) ADD DIP: All OFF (Factory Default)');
-    lines.push('- Master C-UP -> Sunon12 BMS/CAN Port: Pin 4 (CAN-H), Pin 5 (CAN-L)');
-    LCD_SETTINGS.forEach((row) => {
+    lines.push(`- Master C-UP -> ${inverter.shortName} BMS/CAN Port: Pin 4 (CAN-H), Pin 5 (CAN-L)`);
+    lcdSettings.forEach((row) => {
       lines.push(`- ${row.parameter}: ${formatLcdValue(row, bankSpecs)}`);
     });
     lines.push('');
     lines.push('6-STEP COLD-START POWER-UP ORDER');
-    BOOT_SEQUENCE.forEach((b) => {
+    bootSequence.forEach((b) => {
       lines.push(`  ${b.order}. ${b.label} — ${b.expectedFeedback}`);
     });
     lines.push('');
@@ -207,7 +216,7 @@ export const PrintableChecklistModal: React.FC<PrintableChecklistModalProps> = (
   };
 
   const handleDownloadHtml = () => {
-    const stepsHtml = INSTALL_STEPS.map((step) => {
+    const stepsHtml = installSteps.map((step) => {
       const itemsHtml = step.checklist
         .map((item) => {
           const isChecked = !printBlankForm && Boolean(checkedItems[item.id]);
@@ -240,7 +249,7 @@ export const PrintableChecklistModal: React.FC<PrintableChecklistModalProps> = (
         </section>`;
     }).join('');
 
-    const lcdRowsHtml = LCD_SETTINGS.map(
+    const lcdRowsHtml = lcdSettings.map(
       (row) => `
         <tr>
           <td><strong>${escapeHtml(row.parameter)}</strong></td>
@@ -249,7 +258,7 @@ export const PrintableChecklistModal: React.FC<PrintableChecklistModalProps> = (
         </tr>`
     ).join('');
 
-    const bootHtml = BOOT_SEQUENCE.map(
+    const bootHtml = bootSequence.map(
       (b) => `
         <li>
           <strong>${b.order}. ${escapeHtml(b.label)}</strong>
@@ -262,7 +271,7 @@ export const PrintableChecklistModal: React.FC<PrintableChecklistModalProps> = (
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sunon12 Commissioning Checklist (${bankSpecs.batteryCount} Packs)</title>
+  <title>${escapeHtml(inverter.shortName)} Commissioning Checklist (${bankSpecs.batteryCount} Packs)</title>
   <style>
     @page { size: letter; margin: 0.5in; }
     * { box-sizing: border-box; }
@@ -419,14 +428,14 @@ export const PrintableChecklistModal: React.FC<PrintableChecklistModalProps> = (
 </head>
 <body>
   <div class="print-bar">
-    <span>RuiXU Sunon12 &amp; RX-LFP48100H Field Commissioning Checklist</span>
+    <span>${escapeHtml(inverter.name)} &amp; RX-LFP48100H Field Commissioning Checklist</span>
     <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
   </div>
   <div class="sheet">
     <div class="doc-header">
       <div>
-        <h1>RuiXU Sunon12 &amp; RX-LFP48100H Commissioning Checklist</h1>
-        <div class="sub">12 kW Split-Phase Inverter · RX6075177 10-Bay Cabinet · Closed-Loop Pylon CAN</div>
+        <h1>${escapeHtml(inverter.name)} &amp; RX-LFP48100H Commissioning Checklist</h1>
+        <div class="sub">${inverter.continuousKw} kW ${escapeHtml(inverter.topology)} · RX6075177 10-Bay Cabinet · ${escapeHtml(inverter.bmsProtocolShort)}</div>
       </div>
       <div class="mono" style="text-align:right;font-size:11px;">
         <strong>${bankSpecs.batteryCount}× RX-LFP48100H</strong><br />
@@ -438,7 +447,7 @@ export const PrintableChecklistModal: React.FC<PrintableChecklistModalProps> = (
       <div class="meta-box"><div class="meta-label">Site / Project</div><div class="meta-val">${escapeHtml(siteName)}</div></div>
       <div class="meta-box"><div class="meta-label">Installer</div><div class="meta-val">${escapeHtml(installerName)}</div></div>
       <div class="meta-box"><div class="meta-label">Date</div><div class="meta-val mono">${escapeHtml(installDate)}</div></div>
-      <div class="meta-box"><div class="meta-label">Sunon12 S/N</div><div class="meta-val mono">${escapeHtml(serialNumber)}</div></div>
+      <div class="meta-box"><div class="meta-label">${escapeHtml(inverter.shortName)} S/N</div><div class="meta-val mono">${escapeHtml(serialNumber)}</div></div>
     </div>
 
     <div class="spec-strip">
@@ -451,15 +460,15 @@ export const PrintableChecklistModal: React.FC<PrintableChecklistModalProps> = (
     ${stepsHtml}
 
     <div class="ref-section">
-      <h3>BMS DIP Addressing &amp; Inverter LCD Settings (${bankSpecs.batteryCount} Packs)</h3>
+      <h3>BMS DIP Addressing &amp; ${escapeHtml(inverter.shortName)} LCD Settings (${bankSpecs.batteryCount} Packs)</h3>
       <p style="margin:0 0 8px 0;font-size:11px;">
         <strong>Master Pack #1 ADD DIP (Bits 5-6-7):</strong> <span class="mono">OFF-ON-OFF (0-1-0)</span> ·
         <strong>Slaves (#2–#10):</strong> <span class="mono">All OFF</span> ·
-        <strong>CAN Pinout (Master C-UP → Sunon12 BMS):</strong> <span class="mono">Pin 4 CAN-H / Pin 5 CAN-L</span>
+        <strong>CAN Pinout (Master C-UP → ${escapeHtml(inverter.shortName)} BMS):</strong> <span class="mono">Pin 4 CAN-H / Pin 5 CAN-L</span>
       </p>
       <table>
         <thead>
-          <tr><th>Parameter</th><th>Closed-Loop (Li-BMS / PYL)</th><th>Open-Loop (USE)</th></tr>
+          <tr><th>Parameter</th><th>Closed-Loop (${escapeHtml(inverter.bmsProtocolShort)})</th><th>Open-Loop (USE)</th></tr>
         </thead>
         <tbody>${lcdRowsHtml}</tbody>
       </table>
@@ -488,7 +497,7 @@ export const PrintableChecklistModal: React.FC<PrintableChecklistModalProps> = (
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `sunon12-checklist-${bankSpecs.batteryCount}packs.html`;
+    link.download = `${inverter.id}-checklist-${bankSpecs.batteryCount}packs.html`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -617,10 +626,10 @@ export const PrintableChecklistModal: React.FC<PrintableChecklistModalProps> = (
                 Field Commissioning Sign-Off Sheet
               </div>
               <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight mt-0.5">
-                RuiXU Sunon12 &amp; RX-LFP48100H Install Checklist
+                {inverter.name} &amp; RX-LFP48100H Install Checklist
               </h1>
               <p className="text-xs text-slate-600 mt-1">
-                12 kW Split-Phase Inverter · RX6075177 10-Bay Cabinet · Closed-Loop Pylon CAN
+                {inverter.continuousKw} kW {inverter.topology} · RX6075177 10-Bay Cabinet · {inverter.bmsProtocolShort}
               </p>
             </div>
             <div className="text-right font-mono text-xs tabular-nums">
@@ -672,7 +681,7 @@ export const PrintableChecklistModal: React.FC<PrintableChecklistModalProps> = (
             </label>
             <label className="block border border-slate-300 rounded-lg p-2">
               <span className="block text-[10px] font-mono uppercase text-slate-500">
-                Sunon12 Serial #
+                {inverter.shortName} Serial #
               </span>
               <input
                 type="text"
@@ -714,7 +723,7 @@ export const PrintableChecklistModal: React.FC<PrintableChecklistModalProps> = (
 
           {/* All 6 Steps */}
           <div className="space-y-4">
-            {INSTALL_STEPS.map((step) => {
+            {installSteps.map((step) => {
               const stepDone = step.checklist.filter((c) => Boolean(checkedItems[c.id])).length;
               return (
                 <section
@@ -784,14 +793,14 @@ export const PrintableChecklistModal: React.FC<PrintableChecklistModalProps> = (
           {/* Quick Reference: BMS DIP + LCD Matrix */}
           <div className="border border-slate-300 rounded-lg p-4 print-break-inside-avoid">
             <h3 className="text-sm font-bold text-slate-900 mb-2">
-              BMS Addressing &amp; Sunon12 LCD Parameters ({bankSpecs.batteryCount} Packs)
+              BMS Addressing &amp; {inverter.shortName} LCD Parameters ({bankSpecs.batteryCount} Packs)
             </h3>
             <p className="text-xs text-slate-700 mb-3">
               <strong>Master Pack #1 ADD DIP (Bits 5-6-7):</strong>{' '}
               <span className="font-mono font-semibold">OFF-ON-OFF (0-1-0)</span> ·{' '}
               <strong>Slaves (#2–#10):</strong>{' '}
               <span className="font-mono font-semibold">All OFF</span> ·{' '}
-              <strong>Master C-UP → Sunon12 BMS:</strong>{' '}
+              <strong>Master C-UP → {inverter.shortName} BMS:</strong>{' '}
               <span className="font-mono font-semibold">Pin 4 CAN-H / Pin 5 CAN-L</span>
             </p>
             <div className="overflow-x-auto">
@@ -800,7 +809,7 @@ export const PrintableChecklistModal: React.FC<PrintableChecklistModalProps> = (
                   <tr className="bg-slate-100 border-b border-slate-300">
                     <th className="py-1.5 px-2 font-semibold text-slate-800">Parameter</th>
                     <th className="py-1.5 px-2 font-semibold text-slate-800">
-                      Closed-Loop (Li-BMS / PYL)
+                      Closed-Loop ({inverter.bmsProtocolShort})
                     </th>
                     <th className="py-1.5 px-2 font-semibold text-slate-800">
                       Open-Loop (USE)
@@ -808,13 +817,13 @@ export const PrintableChecklistModal: React.FC<PrintableChecklistModalProps> = (
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200">
-                  {LCD_SETTINGS.map((row) => (
+                  {lcdSettings.map((row) => (
                     <tr key={row.parameter}>
                       <td className="py-1.5 px-2 font-medium text-slate-900">{row.parameter}</td>
                       <td className="py-1.5 px-2 font-mono text-slate-900 tabular-nums">
                         {formatLcdValue(row, bankSpecs)}
                       </td>
-                      <td className="py-1.5 px-2 font-mono text-slate-600 tabular-nums">
+                      <td className="py-1.5 px-2 font-mono text-slate-700 tabular-nums">
                         {row.openLoopValue}
                       </td>
                     </tr>
@@ -830,7 +839,7 @@ export const PrintableChecklistModal: React.FC<PrintableChecklistModalProps> = (
               6-Step Cold-Start Energization Order
             </h3>
             <ol className="space-y-1.5 text-xs text-slate-800">
-              {BOOT_SEQUENCE.map((step) => (
+              {bootSequence.map((step) => (
                 <li key={step.id} className="flex items-start gap-2">
                   <span className="font-mono font-bold text-blue-700 shrink-0">
                     {step.order}.

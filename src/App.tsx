@@ -22,13 +22,17 @@ import { PrintableChecklistModal } from './components/PrintableChecklistModal';
 import { LayerToggles, WiringDiagramStage } from './components/WiringDiagramStage';
 import {
   calculateBankSpecs,
-  INSTALL_STEPS,
+  getInstallSteps,
+  getInverterProfile,
+  INVERTER_PROFILES,
+  InverterId,
   StepId,
 } from './data/systemData';
 
 const CHECKLIST_STORAGE_KEY = 'sunon12_install_checklist_v1';
 const BANK_COUNT_STORAGE_KEY = 'sunon12_battery_count_v2';
 const THEME_STORAGE_KEY = 'sunon12_theme_v1';
+const INVERTER_STORAGE_KEY = 'sunon12_inverter_model_v1';
 
 export default function App() {
   const [darkMode, setDarkMode] = useState<boolean>(() => {
@@ -36,6 +40,15 @@ export default function App() {
       return localStorage.getItem(THEME_STORAGE_KEY) === 'dark';
     } catch {
       return false;
+    }
+  });
+
+  const [inverterId, setInverterId] = useState<InverterId>(() => {
+    try {
+      const saved = localStorage.getItem(INVERTER_STORAGE_KEY) as InverterId | null;
+      return INVERTER_PROFILES.some((inv) => inv.id === saved) ? (saved as InverterId) : 'sunon12';
+    } catch {
+      return 'sunon12';
     }
   });
 
@@ -83,6 +96,14 @@ export default function App() {
 
   useEffect(() => {
     try {
+      localStorage.setItem(INVERTER_STORAGE_KEY, inverterId);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [inverterId]);
+
+  useEffect(() => {
+    try {
       localStorage.setItem(BANK_COUNT_STORAGE_KEY, String(batteryCount));
     } catch {
       // Ignore storage quota errors
@@ -97,23 +118,28 @@ export default function App() {
     }
   }, [checkedItems]);
 
-  const bankSpecs = useMemo(() => calculateBankSpecs(batteryCount), [batteryCount]);
+  const inverter = useMemo(() => getInverterProfile(inverterId), [inverterId]);
+  const bankSpecs = useMemo(
+    () => calculateBankSpecs(batteryCount, inverter),
+    [batteryCount, inverter]
+  );
+  const installSteps = useMemo(() => getInstallSteps(inverter), [inverter]);
 
-  const activeStepIndex = INSTALL_STEPS.findIndex((s) => s.id === activeStepId);
-  const activeStep = INSTALL_STEPS[activeStepIndex] || INSTALL_STEPS[0];
+  const activeStepIndex = installSteps.findIndex((s) => s.id === activeStepId);
+  const activeStep = installSteps[activeStepIndex] || installSteps[0];
 
   const totalCheckCount = useMemo(
-    () => INSTALL_STEPS.reduce((acc, step) => acc + step.checklist.length, 0),
-    []
+    () => installSteps.reduce((acc, step) => acc + step.checklist.length, 0),
+    [installSteps]
   );
   const completedCheckCount = useMemo(
     () =>
-      INSTALL_STEPS.reduce(
+      installSteps.reduce(
         (acc, step) =>
           acc + step.checklist.filter((item) => Boolean(checkedItems[item.id])).length,
         0
       ),
-    [checkedItems]
+    [checkedItems, installSteps]
   );
 
   const progressPct = Math.round((completedCheckCount / totalCheckCount) * 100);
@@ -178,7 +204,7 @@ export default function App() {
             href="#overview"
             className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0"
           >
-            Sunon12 Install Guide
+            {inverter.shortName} Install Guide
           </a>
 
           {/* Zone 2: 5 Concise Single-Line Nav Links */}
@@ -236,12 +262,12 @@ export default function App() {
         {/* Hero Split Section */}
         <section id="overview" className="py-8 sm:py-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-            {/* Left Column: Title, Bank Configurator, Primary Actions */}
-            <div className="lg:col-span-6 flex flex-col justify-between gap-6">
+            {/* Left Column: Title, Inverter & Bank Configurator, Primary Actions */}
+            <div className="lg:col-span-6 flex flex-col justify-between gap-5">
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
                   <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
-                    51.2V LiFePO4 · 12 kW Split-Phase · Closed-Loop CAN
+                    51.2V LiFePO4 · {inverter.continuousKw} kW {inverter.topology} · Closed-Loop CAN
                   </div>
                   <button
                     type="button"
@@ -262,13 +288,51 @@ export default function App() {
                   </button>
                 </div>
                 <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight leading-tight text-balance">
-                  RuiXU Sunon12 &amp; RX-LFP48100H Graphical Install Guide
+                  {inverter.name} &amp; RX-LFP48100H Graphical Install Guide
                 </h1>
                 <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-xl">
                   Interactive wiring schematics with live current simulation, clickable DIP switch
                   decoding, official front-panel port explorer, DC voltage-drop calculations, and
-                  commissioning drills tailored to your exact battery bank.
+                  commissioning drills tailored to your exact inverter &amp; battery bank.
                 </p>
+              </div>
+
+              {/* Interactive Inverter Model Selector */}
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                  <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    Select Inverter Model
+                  </span>
+                  <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                    {inverter.certifications} · {inverter.enclosure}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {INVERTER_PROFILES.map((inv) => {
+                    const isSelected = inv.id === inverter.id;
+                    return (
+                      <button
+                        key={inv.id}
+                        type="button"
+                        onClick={() => setInverterId(inv.id)}
+                        className={`text-left px-3 py-2 rounded-lg border transition-colors cursor-pointer ${
+                          isSelected
+                            ? 'bg-slate-900 dark:bg-blue-600 text-white border-slate-900 dark:border-blue-600'
+                            : 'bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                        }`}
+                      >
+                        <div className="text-xs font-semibold truncate">{inv.name}</div>
+                        <div
+                          className={`text-[10px] font-mono mt-0.5 truncate ${
+                            isSelected ? 'text-blue-200' : 'text-slate-500 dark:text-slate-400'
+                          }`}
+                        >
+                          {inv.continuousKw}kW · {inv.maxPvVoc}V · {inv.mpptCount} MPPT
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               {/* Interactive Battery Bank Size Configurator */}
@@ -358,9 +422,10 @@ export default function App() {
               </div>
             </div>
 
-            {/* Right Column: Interactive Sunon12 & 10-Bay Wheeled Cabinet Elevation */}
+            {/* Right Column: Interactive Inverter & 10-Bay Wheeled Cabinet Elevation */}
             <div className="lg:col-span-6">
               <HardwareElevationPanel
+                inverter={inverter}
                 bankSpecs={bankSpecs}
                 onSelectBatteryCount={setBatteryCount}
               />
@@ -372,20 +437,28 @@ export default function App() {
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
               <div className="text-xs text-slate-500 dark:text-slate-400">Split-Phase AC Output</div>
               <div className="mt-1 text-xl font-mono font-bold text-slate-900 dark:text-white tabular-nums">
-                12 kW <span className="text-xs font-normal text-slate-500 dark:text-slate-400">/ 18 kVA Surge</span>
+                {inverter.continuousKw} kW{' '}
+                <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
+                  / {inverter.surgeLabel}
+                </span>
               </div>
               <div className="mt-1 text-xs text-slate-500 dark:text-slate-400 font-mono">
-                120V / 240V · L1/L2/N/PE
+                120V / 240V · {inverter.gridBreakerLabel}
               </div>
             </div>
 
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-              <div className="text-xs text-slate-500 dark:text-slate-400">Dual MPPT Solar Input</div>
+              <div className="text-xs text-slate-500 dark:text-slate-400">
+                {inverter.mpptCount}-MPPT Solar Input
+              </div>
               <div className="mt-1 text-xl font-mono font-bold text-slate-900 dark:text-white tabular-nums">
-                24 kW <span className="text-xs font-normal text-slate-500 dark:text-slate-400">500V Max Voc</span>
+                {inverter.maxPvKw} kW{' '}
+                <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
+                  {inverter.maxPvVoc}V Max Voc
+                </span>
               </div>
               <div className="mt-1 text-xs text-slate-500 dark:text-slate-400 font-mono">
-                90–450V · 32A / 32A
+                {inverter.mpptWindowV} · {inverter.mpptCurrentLabel}
               </div>
             </div>
 
@@ -411,7 +484,7 @@ export default function App() {
                 </span>
               </div>
               <div className="mt-1 text-xs text-slate-500 dark:text-slate-400 font-mono">
-                300A Inv Breaker · 10–12 Nm
+                {inverter.battBreakerLabel} · 10–12 Nm
               </div>
             </div>
           </div>
@@ -433,7 +506,7 @@ export default function App() {
               <button
                 type="button"
                 disabled={activeStepIndex === 0}
-                onClick={() => goToStep(INSTALL_STEPS[activeStepIndex - 1].id)}
+                onClick={() => goToStep(installSteps[activeStepIndex - 1].id)}
                 className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap cursor-pointer"
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
@@ -441,8 +514,8 @@ export default function App() {
               </button>
               <button
                 type="button"
-                disabled={activeStepIndex === INSTALL_STEPS.length - 1}
-                onClick={() => goToStep(INSTALL_STEPS[activeStepIndex + 1].id)}
+                disabled={activeStepIndex === installSteps.length - 1}
+                onClick={() => goToStep(installSteps[activeStepIndex + 1].id)}
                 className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap cursor-pointer"
               >
                 <span>Next Step</span>
@@ -453,7 +526,7 @@ export default function App() {
 
           {/* Step Selector Tab Strip */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 mb-6">
-            {INSTALL_STEPS.map((step) => {
+            {installSteps.map((step) => {
               const isActive = step.id === activeStepId;
               const doneInStep = step.checklist.filter((c) => Boolean(checkedItems[c.id])).length;
               const stepDone = doneInStep === step.checklist.length;
@@ -502,6 +575,7 @@ export default function App() {
             {/* Main Schematic Viewport */}
             <div className="lg:col-span-8">
               <WiringDiagramStage
+                inverter={inverter}
                 activeStep={activeStepId}
                 bankSpecs={bankSpecs}
                 layers={layers}
@@ -625,19 +699,19 @@ export default function App() {
         </section>
 
         {/* BMS DIP Switches, Interactive Front Panel Photo & RJ45 Pinout Verifier */}
-        <BmsDipConfigurator />
+        <BmsDipConfigurator inverter={inverter} />
 
         {/* Interactive Power-Up Sequence Drill, DC Voltage Drop & Runtime Estimator */}
-        <FieldEngineeringTools bankSpecs={bankSpecs} />
+        <FieldEngineeringTools inverter={inverter} bankSpecs={bankSpecs} />
 
         {/* Inverter LCD Settings Matrix, Cold-Weather PV Checker & Fault Triage */}
-        <InverterSettingsMatrix bankSpecs={bankSpecs} />
+        <InverterSettingsMatrix inverter={inverter} bankSpecs={bankSpecs} />
       </main>
 
       <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 py-6 mt-8">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
           <span>
-            RuiXU Sunon12 (12 kW Split-Phase) &amp; RX-LFP48100H (51.2V 100Ah Self-Heating) Technical Install Reference
+            {inverter.name} ({inverter.continuousKw} kW {inverter.topology}) &amp; RX-LFP48100H (51.2V 100Ah Self-Heating) Technical Install Reference
           </span>
           <span>
             Verify NEC 690 / 706 compliance, torque specs, and faceplate pinout decals prior to energizing.
@@ -649,6 +723,7 @@ export default function App() {
     <PrintableChecklistModal
       isOpen={isPrintOpen}
       onClose={() => setIsPrintOpen(false)}
+      inverter={inverter}
       bankSpecs={bankSpecs}
       checkedItems={checkedItems}
       onToggleCheckItem={toggleCheckItem}

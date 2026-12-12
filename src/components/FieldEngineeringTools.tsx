@@ -10,9 +10,10 @@ import {
   RotateCcw,
   Unlock,
 } from 'lucide-react';
-import { BankSpecs, BOOT_SEQUENCE } from '../data/systemData';
+import { BankSpecs, getBootSequence, InverterProfile } from '../data/systemData';
 
 interface FieldEngineeringToolsProps {
+  inverter: InverterProfile;
   bankSpecs: BankSpecs;
 }
 
@@ -32,8 +33,11 @@ const WIRE_GAUGES: WireGaugeOption[] = [
 ];
 
 export const FieldEngineeringTools: React.FC<FieldEngineeringToolsProps> = ({
+  inverter,
   bankSpecs,
 }) => {
+  const bootSequence = getBootSequence(inverter);
+
   // Interactive Power-Up Sequence Drill State
   const [completedBootOrder, setCompletedBootOrder] = useState<number>(0);
   const [lockoutMessage, setLockoutMessage] = useState<string | null>(null);
@@ -56,9 +60,9 @@ export const FieldEngineeringTools: React.FC<FieldEngineeringToolsProps> = ({
       setCompletedBootOrder(order - 1);
       setLockoutMessage(null);
     } else {
-      const required = BOOT_SEQUENCE[completedBootOrder];
+      const required = bootSequence[completedBootOrder];
       setLockoutMessage(
-        `Interlock blocked: Complete Step ${required.order} (${required.label}) first to prevent capacitor inrush arc, Error 49 BMS mismatch, or energized PV faults.`
+        `Interlock blocked: Complete Step ${required.order} (${required.label}) first to prevent capacitor inrush arc, ${inverter.commFaultCode} BMS mismatch, or energized PV faults.`
       );
     }
   };
@@ -75,7 +79,7 @@ export const FieldEngineeringTools: React.FC<FieldEngineeringToolsProps> = ({
   const isDropOver2Pct = voltageDropPct > 2.0;
 
   // Backup Autonomy Math
-  const inverterIdleW = 95;
+  const inverterIdleW = inverter.idleDrawW;
   const isHeatingNeeded = ambientC < 5;
   // Estimate 1.5h pre-heat energy if starting cold
   const preheatKwh = isHeatingNeeded
@@ -167,7 +171,7 @@ export const FieldEngineeringTools: React.FC<FieldEngineeringToolsProps> = ({
 
         {/* 6 Interactive Breaker Tiles */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {BOOT_SEQUENCE.map((step) => {
+          {bootSequence.map((step) => {
             const isDone = completedBootOrder >= step.order;
             const isNext = completedBootOrder + 1 === step.order;
             return (
@@ -219,11 +223,11 @@ export const FieldEngineeringTools: React.FC<FieldEngineeringToolsProps> = ({
           </div>
         )}
 
-        {completedBootOrder === BOOT_SEQUENCE.length && (
+        {completedBootOrder === bootSequence.length && (
           <div className="mt-4 p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-950 dark:text-emerald-200 flex items-center gap-2 font-medium">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span>
-              Commissioning sequence complete — Sunon12 and {bankSpecs.batteryCount}× RX-LFP48100H stack energized cleanly in Pylon CAN closed-loop mode.
+              Commissioning sequence complete — {inverter.shortName} and {bankSpecs.batteryCount}× RX-LFP48100H stack energized cleanly in {inverter.bmsProtocolShort} closed-loop mode.
             </span>
           </div>
         )}
@@ -508,7 +512,7 @@ export const FieldEngineeringTools: React.FC<FieldEngineeringToolsProps> = ({
               </>
             ) : (
               <span>
-                Includes ~95W Sunon12 self-consumption and preserves a 10% SOC floor (44.8V) so the BMS can reliably wake up and trigger generator auto-start.
+                Includes ~{inverter.idleDrawW}W {inverter.shortName} self-consumption and preserves a 10% SOC floor (44.8V) so the BMS can reliably wake up and trigger generator auto-start.
               </span>
             )}
           </div>

@@ -1,3 +1,228 @@
+export type InverterId = 'sunon12' | 'rx-12k' | 'eg4-12kpv' | 'eg4-12000xp';
+
+export interface InverterProfile {
+  id: InverterId;
+  brand: string;
+  name: string;
+  shortName: string;
+  tagline: string;
+  topology: string;
+  enclosure: string;
+  certifications: string;
+  dimensionsIn: string;
+  heightCallout: string;
+  widthCallout: string;
+  weightLbs: number;
+  continuousKw: number;
+  surgeLabel: string;
+  maxPvKw: number;
+  mpptCount: number;
+  mpptWindowV: string;
+  maxPvVoc: number;
+  cautionPvVoc: number;
+  minMpptStartV: number;
+  maxMpptCurrentA: number;
+  maxMpptIscA: number;
+  mpptCurrentLabel: string;
+  maxChargeAmps: number;
+  maxDischargeAmps: number;
+  maxGridChargeAmps: number;
+  minPacksForFullPower: number;
+  idleDrawW: number;
+  battBreakerLabel: string;
+  gridBreakerLabel: string;
+  loadBreakerLabel: string;
+  genSmartLabel: string;
+  acConductorSpec: string;
+  pvBlockNote: string;
+  bmsProtocolLabel: string;
+  bmsProtocolShort: string;
+  bmsDipNote: string;
+  commFaultCode: string;
+  monitoringApp: string;
+  hasPhotoRender: boolean;
+  chassisAccent: string;
+}
+
+export const INVERTER_PROFILES: InverterProfile[] = [
+  {
+    id: 'sunon12',
+    brand: 'RUiXU',
+    name: 'RUiXU Sunon12',
+    shortName: 'Sunon12',
+    tagline: '12 kW Off-Grid Split-Phase · Dual 32A MPPT (500V)',
+    topology: 'Off-Grid Split-Phase',
+    enclosure: 'IP20 (Indoor)',
+    certifications: 'UL1741 SA',
+    dimensionsIn: '30.91" × 19.09" × 6.33"',
+    heightCallout: '30.91" (785 mm)',
+    widthCallout: '19.09" (485 mm) · 84.9 lbs',
+    weightLbs: 84.9,
+    continuousKw: 12.0,
+    surgeLabel: '18 kVA Surge',
+    maxPvKw: 24,
+    mpptCount: 2,
+    mpptWindowV: '90–450 Vdc',
+    maxPvVoc: 500,
+    cautionPvVoc: 460,
+    minMpptStartV: 120,
+    maxMpptCurrentA: 32,
+    maxMpptIscA: 32,
+    mpptCurrentLabel: '32A / 32A (2× MPPT)',
+    maxChargeAmps: 250,
+    maxDischargeAmps: 250,
+    maxGridChargeAmps: 160,
+    minPacksForFullPower: 3,
+    idleDrawW: 95,
+    battBreakerLabel: '300A Bonded Internal',
+    gridBreakerLabel: '63A Internal Grid',
+    loadBreakerLabel: '125A Main Load',
+    genSmartLabel: '60A Gen · 60A Smart Load',
+    acConductorSpec: '6 AWG Copper (75°C/90°C)',
+    pvBlockNote: 'Land PV1 on the orange terminal block and PV2 on the green terminal block inside Sunon12.',
+    bmsProtocolLabel: 'Pylon CAN (PYL)',
+    bmsProtocolShort: 'Lithium (PYL)',
+    bmsDipNote: 'Master Pack #1 ADD DIP 5-6-7 = 0-1-0 (OFF-ON-OFF) for Pylon CAN 500 kbps.',
+    commFaultCode: 'Error 49',
+    monitoringApp: 'Elekeeper Mobile App',
+    hasPhotoRender: true,
+    chassisAccent: '#2563EB',
+  },
+  {
+    id: 'rx-12k',
+    brand: 'RUiXU',
+    name: 'RUiXU RX-12K',
+    shortName: 'RX-12K',
+    tagline: '11.4 kW Grid-Tie Hybrid · 4× 16A MPPT (600V) · 200A Relay',
+    topology: 'Grid-Tie / Off-Grid Hybrid',
+    enclosure: 'NEMA 4X / IP65 (Indoor/Outdoor)',
+    certifications: 'UL1741 SB · IEEE 1547',
+    dimensionsIn: '31.9" × 18.5" × 9.7"',
+    heightCallout: '31.9" (810 mm)',
+    widthCallout: '18.5" (470 mm) · 110.2 lbs',
+    weightLbs: 110.2,
+    continuousKw: 11.4,
+    surgeLabel: '17.1 kVA (10s)',
+    maxPvKw: 17.1,
+    mpptCount: 4,
+    mpptWindowV: '90–550 Vdc',
+    maxPvVoc: 600,
+    cautionPvVoc: 550,
+    minMpptStartV: 120,
+    maxMpptCurrentA: 16,
+    maxMpptIscA: 19.2,
+    mpptCurrentLabel: '4× 16A (19.2A Isc)',
+    maxChargeAmps: 240,
+    maxDischargeAmps: 228,
+    maxGridChargeAmps: 200,
+    minPacksForFullPower: 3,
+    idleDrawW: 70,
+    battBreakerLabel: '300A Integrated Bonded',
+    gridBreakerLabel: '200A Transfer Relay',
+    loadBreakerLabel: '200A Whole-Home Pass-Through',
+    genSmartLabel: '11.4 kW Gen / AC-Coupling',
+    acConductorSpec: '2/0 AWG Copper (200A Pass-Through)',
+    pvBlockNote: 'Distribute up to 4 independent strings across MPPT1–MPPT4 (16A usable / 19.2A Isc each).',
+    bmsProtocolLabel: 'RUiXU / Pylon CAN (PYL)',
+    bmsProtocolShort: 'Lithium (PYL / RUiXU)',
+    bmsDipNote: 'Master Pack #1 ADD DIP 5-6-7 = 0-1-0 (OFF-ON-OFF) for Pylon/RUiXU CAN 500 kbps.',
+    commFaultCode: 'BMS Comm Loss',
+    monitoringApp: 'RUiXU / Solarman App',
+    hasPhotoRender: false,
+    chassisAccent: '#0EA5E9',
+  },
+  {
+    id: 'eg4-12kpv',
+    brand: 'EG4',
+    name: 'EG4 12kPV',
+    shortName: 'EG4 12kPV',
+    tagline: '8 kW AC / 12 kW PV Hybrid · Dual 25A MPPT (600V) · NEMA 4X',
+    topology: 'Grid-Tie / Off-Grid Hybrid',
+    enclosure: 'NEMA 4X / IP65 (Indoor/Outdoor)',
+    certifications: 'UL1741 SB · IEEE 1547 · CA Rule 21',
+    dimensionsIn: '29.5" × 20.5" × 11.2"',
+    heightCallout: '29.5" (750 mm)',
+    widthCallout: '20.5" (520 mm) · 110.0 lbs',
+    weightLbs: 110.0,
+    continuousKw: 8.0,
+    surgeLabel: '16 kW (0.5s) / 12 kW (1s)',
+    maxPvKw: 12,
+    mpptCount: 2,
+    mpptWindowV: '120–500 Vdc',
+    maxPvVoc: 600,
+    cautionPvVoc: 550,
+    minMpptStartV: 120,
+    maxMpptCurrentA: 25,
+    maxMpptIscA: 31,
+    mpptCurrentLabel: '25A / 25A (31A Isc)',
+    maxChargeAmps: 167,
+    maxDischargeAmps: 167,
+    maxGridChargeAmps: 167,
+    minPacksForFullPower: 2,
+    idleDrawW: 55,
+    battBreakerLabel: '200A DC Breaker / Disconnect',
+    gridBreakerLabel: '80A Grid Pass-Through',
+    loadBreakerLabel: '80A Backup Load Output',
+    genSmartLabel: '80A Gen / Smart Load Port',
+    acConductorSpec: '4 AWG – 2 AWG Copper (80A)',
+    pvBlockNote: 'Dual MPPTs accept up to 2 strings per tracker (25A usable / 31A Isc per MPPT, 600V max Voc).',
+    bmsProtocolLabel: 'Luxpower / Pylon CAN (Lithium 0/2)',
+    bmsProtocolShort: 'Lithium (LUX / PYL)',
+    bmsDipNote: 'Set RX-LFP48100H Master to Luxpower or Pylon CAN protocol and select matching Lithium brand in EG4 LCD.',
+    commFaultCode: 'W000 / BMS Fault',
+    monitoringApp: 'EG4 Monitor Center',
+    hasPhotoRender: false,
+    chassisAccent: '#F59E0B',
+  },
+  {
+    id: 'eg4-12000xp',
+    brand: 'EG4',
+    name: 'EG4 12000XP',
+    shortName: 'EG4 12000XP',
+    tagline: '12 kW Off-Grid Split-Phase · Dual 35A MPPT (500V) · 100A Bypass',
+    topology: 'Off-Grid Split-Phase',
+    enclosure: 'IP20 (Indoor)',
+    certifications: 'UL1741 · UL9540',
+    dimensionsIn: '34.25" × 20.87" × 5.91"',
+    heightCallout: '34.25" (870 mm)',
+    widthCallout: '20.87" (530 mm) · 104.7 lbs',
+    weightLbs: 104.7,
+    continuousKw: 12.0,
+    surgeLabel: '18 kW (5s) / 195A LRA',
+    maxPvKw: 24,
+    mpptCount: 2,
+    mpptWindowV: '120–385 Vdc',
+    maxPvVoc: 500,
+    cautionPvVoc: 460,
+    minMpptStartV: 120,
+    maxMpptCurrentA: 35,
+    maxMpptIscA: 44,
+    mpptCurrentLabel: '35A / 35A (44A Isc)',
+    maxChargeAmps: 250,
+    maxDischargeAmps: 250,
+    maxGridChargeAmps: 250,
+    minPacksForFullPower: 3,
+    idleDrawW: 70,
+    battBreakerLabel: '300A Integrated Breaker',
+    gridBreakerLabel: '100A Grid Bypass',
+    loadBreakerLabel: '100A Load Output',
+    genSmartLabel: '90A Gen · 62.5A Smart / AC-Couple',
+    acConductorSpec: '3 AWG Min (Grid/Load) · 6 AWG Smart',
+    pvBlockNote: 'Dual 35A MPPTs (44A Isc) accept 2 strings per tracker up to 24 kW usable PV; keep cold Voc < 500V.',
+    bmsProtocolLabel: 'Luxpower / Pylon CAN (Lithium 0/2)',
+    bmsProtocolShort: 'Lithium (LUX / PYL)',
+    bmsDipNote: 'Set RX-LFP48100H Master to Luxpower or Pylon CAN protocol and select matching Lithium brand in EG4 LCD.',
+    commFaultCode: 'W000 / BMS Fault',
+    monitoringApp: 'EG4 Monitor Center',
+    hasPhotoRender: false,
+    chassisAccent: '#EA580C',
+  },
+];
+
+export function getInverterProfile(id: InverterId): InverterProfile {
+  return INVERTER_PROFILES.find((inv) => inv.id === id) || INVERTER_PROFILES[0];
+}
+
 export interface BankSpecs {
   batteryCount: number;
   nominalKwh: number;
@@ -19,28 +244,32 @@ export interface BankSpecs {
   sizingNote: string;
 }
 
-export function calculateBankSpecs(batteryCount: number): BankSpecs {
+export function calculateBankSpecs(
+  batteryCount: number,
+  inverter: InverterProfile = INVERTER_PROFILES[0]
+): BankSpecs {
   const count = Math.max(1, Math.min(10, batteryCount));
   const nominalKwh = +(count * 5.12).toFixed(2);
   const usableKwh = +(count * 4.61).toFixed(2); // 90% DoD preserving 10% BMS/heater reserve
-  const recommendedChargeAmps = Math.min(count * 50, 250);
-  const maxChargeAmps = Math.min(count * 70, 250);
-  const maxGridChargeAmps = Math.min(maxChargeAmps, 160);
+  const recommendedChargeAmps = Math.min(count * 50, inverter.maxChargeAmps);
+  const maxChargeAmps = Math.min(count * 70, inverter.maxChargeAmps);
+  const maxGridChargeAmps = Math.min(maxChargeAmps, inverter.maxGridChargeAmps);
   const maxDischargeAmps = count * 100;
   const rawContinuousKw = (maxDischargeAmps * 51.2) / 1000;
-  const maxContinuousKw = +Math.min(rawContinuousKw, 12.0).toFixed(1);
+  const maxContinuousKw = +Math.min(rawContinuousKw, inverter.continuousKw).toFixed(1);
 
+  const breakerShort = inverter.maxChargeAmps <= 170 ? '200A Inv' : '300A Inv';
   let recommendedBusAwg = '2/0 AWG Copper (105°C)';
-  let busFuseRating = '300A RX6075177 Busbar · 300A Inv';
+  let busFuseRating = `300A RX6075177 Busbar · ${breakerShort}`;
   if (count >= 7) {
     recommendedBusAwg = '4/0 AWG Cu or Dual 2/0 AWG';
     busFuseRating = '300A Factory Busbar (600A+ Ext if 2× Inv)';
   } else if (count >= 3) {
     recommendedBusAwg = '4/0 AWG Copper or Dual 1/0 AWG';
-    busFuseRating = '300A RX6075177 Busbar · 300A Inv';
+    busFuseRating = `300A RX6075177 Busbar · ${breakerShort}`;
   } else if (count === 1) {
     recommendedBusAwg = '2 AWG or 1/0 AWG Copper';
-    busFuseRating = '125A Pack Lead · 300A Inv Breaker';
+    busFuseRating = `125A Pack Lead · ${breakerShort} Breaker`;
   }
 
   const heaterDrawMinW = count * 250;
@@ -52,22 +281,17 @@ export function calculateBankSpecs(batteryCount: number): BankSpecs {
   // Footprint: 23.6" x 29.5" = 4.83 sq ft
   const floorLoadPsf = Math.round(totalWeightLbs / 4.83);
 
-  const fullPowerReady = count >= 3;
+  const fullPowerReady = count >= inverter.minPacksForFullPower;
 
-  let sizingNote =
-    'Optimal match: 3+ packs supply full 12 kW continuous output and 18 kVA surge without hitting module 100A BMS discharge limits.';
+  let sizingNote = `Optimal match: ${inverter.minPacksForFullPower}+ packs supply full ${inverter.continuousKw} kW continuous output and ${inverter.surgeLabel} without hitting module 100A BMS discharge limits.`;
   if (count === 10) {
-    sizingNote =
-      'Full 10-Bay RX6075177 Cabinet (51.2 kWh): Factory 25×3 mm copper busbars are rated 300A (matching 1× Sunon12 300A breaker). Add an external 600A+ busbar if paralleling 2+ inverters.';
+    sizingNote = `Full 10-Bay RX6075177 Cabinet (51.2 kWh): Factory 25×3 mm copper busbars are rated 300A (matching 1× ${inverter.shortName} DC breaker). Add an external 600A+ busbar if paralleling 2+ inverters.`;
   } else if (count >= 7) {
-    sizingNote =
-      'High-capacity RX6075177 bank: Use diagonal take-offs on the factory 300A (25×3 mm) copper busbars; Sunon12 caps combined charge at 250A.';
+    sizingNote = `High-capacity RX6075177 bank: Use diagonal take-offs on the factory 300A (25×3 mm) copper busbars; ${inverter.shortName} caps combined charge at ${inverter.maxChargeAmps}A.`;
   } else if (count === 1) {
-    sizingNote =
-      'Single-pack limit: 100A max discharge caps continuous output near 5.1 kW. Add a 2nd or 3rd RX-LFP48100H for full 12 kW loads.';
-  } else if (count === 2) {
-    sizingNote =
-      'Mid-capacity bank: 200A combined discharge supports ~10.2 kW continuous. Heavy 12 kW surge loads should trigger Grid/Gen assist.';
+    sizingNote = `Single-pack limit: 100A max discharge caps continuous output near 5.1 kW. Add ${inverter.minPacksForFullPower - 1}+ more RX-LFP48100H pack(s) for full ${inverter.continuousKw} kW loads.`;
+  } else if (count === 2 && inverter.minPacksForFullPower >= 3) {
+    sizingNote = `Mid-capacity bank: 200A combined discharge supports ~10.2 kW continuous. Heavy ${inverter.continuousKw} kW surge loads should trigger Grid/Gen assist.`;
   }
 
   return {
@@ -113,234 +337,235 @@ export interface InstallStep {
   safetyWarning: string;
 }
 
-export const INSTALL_STEPS: InstallStep[] = [
-  {
-    id: 'mounting',
-    number: '01',
-    title: 'Cabinet Placement & Thermal Clearances',
-    shortTitle: 'Mounting & Air',
-    estimatedTime: '45–60 min',
-    toolsRequired: ['Stud Finder / Masonry Anchors', '4 ft Level', 'Torque Driver'],
-    summary:
-      'Position the pre-assembled RUiXU RX6075177 10-battery wheeled cabinet (23.6" W × 29.5" D × 69.9" H w/ casters, 63.4" box) on a level floor, lock caster wheels, and mount the 84.9 lb IP20 Sunon12 vertically beside it.',
-    keySpecs: [
-      { label: 'RX6075177 Cabinet', value: '23.6 × 29.5 × 69.9 in (w/ Casters)' },
-      { label: 'Sunon12 Inverter', value: '30.91 × 19.09 × 6.33 in (84.9 lbs)' },
-      { label: 'RX-LFP48100H (3U)', value: '19.0 × 18.1 × 5.2 in (103.6 lbs)' },
-      { label: 'Side Panel Clearance', value: '≥ 18 in (Busbar Access)' },
-    ],
-    checklist: [
-      {
-        id: 'mnt-1',
-        text: 'Verify dry, indoor IP20 utility space; roll the pre-assembled RUiXU RX6075177 10-slot cabinet into place and engage all caster wheel locks.',
-        critical: true,
-      },
-      {
-        id: 'mnt-2',
-        text: 'Anchor Sunon12 wall-mount bracket into 2× structural studs or masonry anchors rated ≥ 250 lbs next to cabinet.',
-      },
-      {
-        id: 'mnt-3',
-        text: 'Slide 3U RX-LFP48100H packs (103.6 lbs ea) into the 10 pre-fitted rack rails using supplied cage nuts/screws, placing Master Pack #1 at the top.',
-      },
-      {
-        id: 'mnt-4',
-        text: 'Leave side maintenance panel clearance (≥ 18 in) to access internal 25×3 mm busbars and maintain ≥ 12 in above/below Sunon12 vents.',
-      },
-    ],
-    safetyWarning:
-      'Fully populated with 10× RX-LFP48100H modules (103.6 lbs each), the RX6075177 wheeled cabinet weighs ~1,201 lbs (~249 lbs/sq ft)—verify floor load capacity and lock casters before wiring.',
-  },
-  {
-    id: 'dc-bus',
-    number: '02',
-    title: 'Grounding & RX6075177 Copper Busbars',
-    shortTitle: 'DC Bus & Ground',
-    estimatedTime: '45–75 min',
-    toolsRequired: ['Insulated 13mm Socket', 'Torque Wrench (10–12 Nm)', 'Digital Multimeter'],
-    summary:
-      'Connect each RX-LFP48100H module’s red (+) and black (−) quick-lock leads to the RX6075177 cabinet’s pre-installed vertical 25×3 mm copper busbars (300A rated), then run main DC cables from top (+) and bottom (−) take-offs to Sunon12.',
-    keySpecs: [
-      { label: 'Factory Busbars', value: '25×3 mm Copper (300A Rated)' },
-      { label: 'Inverter DC Breaker', value: '300A Bonded Internal' },
-      { label: 'Terminal Torque', value: '10–12 Nm (M8 Studs)' },
-      { label: 'Busbar Protection', value: 'Clear Polycarbonate Shields' },
-    ],
-    checklist: [
-      {
-        id: 'dc-1',
-        text: 'Confirm all RX-LFP48100H front Power Rocker Switches (O) and the Sunon12 300A battery breaker are switched OFF.',
-        critical: true,
-      },
-      {
-        id: 'dc-2',
-        text: 'Bond Sunon12 PE chassis lug, each battery front Ground lug, and the RuiXU steel cabinet to the building EGC (6 AWG).',
-      },
-      {
-        id: 'dc-3',
-        text: 'Open the lockable side panel and land each pack’s equal-length red (+) and black (−) quick-lock leads onto the pre-assembled busbars, then reinstall protective covers.',
-      },
-      {
-        id: 'dc-4',
-        text: 'Verify DC polarity with a multimeter before landing main diagonal take-off cables onto Sunon12 BATT+ and BATT− lugs (10–12 Nm).',
-        critical: true,
-      },
-    ],
-    safetyWarning:
-      'Always reinstall the cabinet’s clear busbar protective covers after torquing side-panel lugs to prevent accidental tool shorts across high-fault-current copper busbars.',
-  },
-  {
-    id: 'bms-comms',
-    number: '03',
-    title: 'BMS Communication & ADD DIP Addressing',
-    shortTitle: 'BMS & DIPs',
-    estimatedTime: '20–30 min',
-    toolsRequired: ['Fine Flathead / Pick', 'Shielded CAT5e/6 Cables', 'RJ45 Continuity Tester'],
-    summary:
-      'Set the red ADD DIP switch block on Master Pack #1 while powered off, daisy-chain C-DOWN to C-UP down the 10-pack stack, and connect Master C-UP to Sunon12 BMS port.',
-    keySpecs: [
-      { label: 'Recommended Bus', value: 'CAN (500 kbps)' },
-      { label: 'Sunon12 CAN Pins', value: 'Pin 4 (CAN-H) / Pin 5 (CAN-L)' },
-      { label: 'Battery Daisy-Chain', value: 'C-DOWN → C-UP (T568B)' },
-      { label: 'Front Panel Controls', value: 'ADD · M/S · RST · DRY CONTACT' },
-    ],
-    checklist: [
-      {
-        id: 'bms-1',
-        text: 'With all packs powered OFF, set red ADD DIP switches (Bits 5, 6, 7 = OFF, ON, OFF / 0-1-0) on Master Battery #1 only.',
-        critical: true,
-      },
-      {
-        id: 'bms-2',
-        text: 'Leave all Slave RX-LFP48100H packs (#2–#10) at factory default OFF DIP positions.',
-      },
-      {
-        id: 'bms-3',
-        text: 'Daisy-chain Master C-DOWN (bottom RJ45) to Slave #2 C-UP (top RJ45) down through Pack #10 using straight-through CAT5e/6 patch cables.',
-      },
-      {
-        id: 'bms-4',
-        text: 'Connect Master C-UP (top RJ45) to Sunon12 BMS/CAN port (verify Pins 4 & 5 mapping) to prevent Error 49; leave green DRY CONTACT open unless using external signaling.',
-        critical: true,
-      },
-    ],
-    safetyWarning:
-      'After adjusting ADD DIP switches, press RST or power-cycle the Master pack off and on so the BMS loads the new protocol ID.',
-  },
-  {
-    id: 'solar-pv',
-    number: '04',
-    title: 'Dual-MPPT Solar PV String Wiring',
-    shortTitle: 'Solar PV',
-    estimatedTime: '45–60 min',
-    toolsRequired: ['MC4 Crimper & Spanner', '600V+ CAT III Multimeter', '10 AWG PV Wire'],
-    summary:
-      'Connect up to two independent 12 kW PV arrays (24 kW total) through an external 600V 40A DC isolator and Type 2 DC SPD before landing at PV1 and PV2 inputs.',
-    keySpecs: [
-      { label: 'Max PV Open Circuit', value: '500 Vdc Hard Limit' },
-      { label: 'MPPT Operating Window', value: '90 – 450 Vdc' },
-      { label: 'Max Input Current', value: '32A / 32A (2× MPPT)' },
-      { label: 'PV Conductor', value: '10 AWG PV Wire + 600V Isolator' },
-    ],
-    checklist: [
-      {
-        id: 'pv-1',
-        text: 'Calculate cold-weather string Voc at record winter low temp and confirm it remains strictly < 500 Vdc.',
-        critical: true,
-      },
-      {
-        id: 'pv-2',
-        text: 'Ensure the Sunon12 left-side rotary DC PV Switch is OFF and install an external 600V / 40A isolator + Type 2 DC SPD if required by NEC.',
-      },
-      {
-        id: 'pv-3',
-        text: 'Check polarity and open-circuit voltage of String 1 and String 2 with a multimeter before landing terminals.',
-      },
-      {
-        id: 'pv-4',
-        text: 'Route PV1+/− and PV2+/− through bottom conduit knockouts into the lower wiring bay; never bridge PV+ or PV− to ground.',
-      },
-    ],
-    safetyWarning:
-      'Exceeding 500 Vdc Voc on cold sunny mornings permanently destroys MPPT input stages and voids warranty coverage.',
-  },
-  {
-    id: 'ac-split',
-    number: '05',
-    title: 'Split-Phase AC Grid, Gen & Smart Load',
-    shortTitle: 'AC Grid & Gen',
-    estimatedTime: '60–90 min',
-    toolsRequired: ['LOTO Lockout Kit', '6 AWG Copper + Ferrules', 'AC Clamp Meter'],
-    summary:
-      'Terminate 120V/240V split-phase L1, L2, Neutral, and PE conductors inside the Sunon12 lower compartment at the 63A Grid, 125A Main Load, 60A Gen, and 60A Smart Load blocks.',
-    keySpecs: [
-      { label: 'Main Load Breaker', value: '125A Internal (120V/240V)' },
-      { label: 'Grid Input Breaker', value: '63A Internal (6 AWG Cu)' },
-      { label: 'Generator / Smart Load', value: '60A Integrated Breakers' },
-      { label: 'Neutral-Ground Bond', value: 'Single Bond at Main Service' },
-    ],
-    checklist: [
-      {
-        id: 'ac-1',
-        text: 'Lock out main utility breaker (LOTO) and verify 0 VAC across L1–L2, L1–N, and L2–N before opening Sunon12 wiring cover.',
-        critical: true,
-      },
-      {
-        id: 'ac-2',
-        text: 'Land Grid Input L1, L2, N, PE using 6 AWG copper rated 75°C/90°C; torque terminal screws to spec.',
-      },
-      {
-        id: 'ac-3',
-        text: 'Land Critical/Main Load Subpanel on LOAD L1, L2, N, PE (125A internal breaker; never back-feed main service without interlock).',
-      },
-      {
-        id: 'ac-4',
-        text: 'Wire backup generator exclusively to the dedicated 60A GEN terminal block (never to LOAD) and wire 2-wire auto-start dry contact if used.',
-        critical: true,
-      },
-    ],
-    safetyWarning:
-      'Do not create a second Neutral-to-Ground bond inside a backup subpanel when Grid Input neutral is bonded at the main service panel.',
-  },
-  {
-    id: 'commissioning',
-    number: '06',
-    title: 'Power-Up Sequence & Self-Heating Check',
-    shortTitle: 'Commissioning',
-    estimatedTime: '30–45 min',
-    toolsRequired: ['Digital Multimeter', 'Elekeeper Mobile App', 'Infrared Thermometer'],
-    summary:
-      'Energize the 10-bay battery cabinet first, close the Sunon12 internal 300A battery breaker, verify closed-loop SOC on the touchscreen without Error 49, then switch on the left-side PV isolator and AC breakers.',
-    keySpecs: [
-      { label: 'Boot Order', value: 'Slaves → Master → 300A → PV SW → AC' },
-      { label: 'Heater Start Temp', value: '≤ 5°C (41°F) w/ Charge ≥ 0.05C' },
-      { label: 'Heater Stop Temp', value: '> 12°C (53.6°F) Auto Off' },
-      { label: 'Heater Power Draw', value: '250W – 480W per -H Pack' },
-    ],
-    checklist: [
-      {
-        id: 'com-1',
-        text: 'Switch ON Slave pack Power Rocker Switches (#2–#10) first, then Master Pack #1 switch and verify M/S + green RUN LEDs.',
-        critical: true,
-      },
-      {
-        id: 'com-2',
-        text: 'Close the Sunon12 internal 300A Battery Breaker; confirm upper LCD touchscreen boots cleanly and reinstall the wiring cover.',
-      },
-      {
-        id: 'com-3',
-        text: 'Select Battery Type = Lithium / Pylon CAN in Sunon12 LCD; confirm real-time pack SOC % populates and Error 49 is absent.',
-        critical: true,
-      },
-      {
-        id: 'com-4',
-        text: 'Rotate the left-side DC PV Switch ON, then close AC Grid (63A) & Load (125A) breakers; verify -H heating if cell temp < 5°C.',
-      },
-    ],
-    safetyWarning:
-      'In freezing conditions (-20°C to 5°C), the RX-LFP48100H draws 250W–480W per pack from the charger to warm cells to >12°C before accepting full charge current.',
-  },
-];
+export function getInstallSteps(inverter: InverterProfile): InstallStep[] {
+  const isOutdoorRated = inverter.enclosure.includes('IP65');
+
+  return [
+    {
+      id: 'mounting',
+      number: '01',
+      title: 'Cabinet Placement & Thermal Clearances',
+      shortTitle: 'Mounting & Air',
+      estimatedTime: '45–60 min',
+      toolsRequired: ['Stud Finder / Masonry Anchors', '4 ft Level', 'Torque Driver'],
+      summary: `Position the pre-assembled RUiXU RX6075177 10-battery wheeled cabinet (23.6" W × 29.5" D × 69.9" H w/ casters, 63.4" box) on a level floor, lock caster wheels, and mount the ${inverter.weightLbs} lb ${inverter.enclosure} ${inverter.name} vertically beside it.`,
+      keySpecs: [
+        { label: 'RX6075177 Cabinet', value: '23.6 × 29.5 × 69.9 in (w/ Casters)' },
+        { label: `${inverter.shortName} Inverter`, value: `${inverter.dimensionsIn} (${inverter.weightLbs} lbs)` },
+        { label: 'RX-LFP48100H (3U)', value: '19.0 × 18.1 × 5.2 in (103.6 lbs)' },
+        { label: 'Side Panel Clearance', value: '≥ 18 in (Busbar Access)' },
+      ],
+      checklist: [
+        {
+          id: 'mnt-1',
+          text: isOutdoorRated
+            ? `Verify dry, shaded utility space for the IP20 battery cabinet (${inverter.shortName} is ${inverter.enclosure} rated); roll the RX6075177 cabinet into place and lock all casters.`
+            : `Verify dry, indoor IP20 utility space; roll the pre-assembled RUiXU RX6075177 10-slot cabinet into place and engage all caster wheel locks.`,
+          critical: true,
+        },
+        {
+          id: 'mnt-2',
+          text: `Anchor ${inverter.shortName} wall-mount bracket into 2× structural studs or masonry anchors rated ≥ 250 lbs next to cabinet.`,
+        },
+        {
+          id: 'mnt-3',
+          text: 'Slide 3U RX-LFP48100H packs (103.6 lbs ea) into the 10 pre-fitted rack rails using supplied cage nuts/screws, placing Master Pack #1 at the top.',
+        },
+        {
+          id: 'mnt-4',
+          text: `Leave side maintenance panel clearance (≥ 18 in) to access internal 25×3 mm busbars and maintain ≥ 12 in above/below ${inverter.shortName} vents.`,
+        },
+      ],
+      safetyWarning:
+        'Fully populated with 10× RX-LFP48100H modules (103.6 lbs each), the RX6075177 wheeled cabinet weighs ~1,201 lbs (~249 lbs/sq ft)—verify floor load capacity and lock casters before wiring.',
+    },
+    {
+      id: 'dc-bus',
+      number: '02',
+      title: 'Grounding & RX6075177 Copper Busbars',
+      shortTitle: 'DC Bus & Ground',
+      estimatedTime: '45–75 min',
+      toolsRequired: ['Insulated 13mm Socket', 'Torque Wrench (10–12 Nm)', 'Digital Multimeter'],
+      summary: `Connect each RX-LFP48100H module’s red (+) and black (−) quick-lock leads to the RX6075177 cabinet’s pre-installed vertical 25×3 mm copper busbars (300A rated), then run main DC cables from top (+) and bottom (−) take-offs to ${inverter.shortName}.`,
+      keySpecs: [
+        { label: 'Factory Busbars', value: '25×3 mm Copper (300A Rated)' },
+        { label: 'Inverter DC Breaker', value: inverter.battBreakerLabel },
+        { label: 'Terminal Torque', value: '10–12 Nm (M8 Studs)' },
+        { label: 'Busbar Protection', value: 'Clear Polycarbonate Shields' },
+      ],
+      checklist: [
+        {
+          id: 'dc-1',
+          text: `Confirm all RX-LFP48100H front Power Rocker Switches (O) and the ${inverter.shortName} battery breaker (${inverter.battBreakerLabel}) are switched OFF.`,
+          critical: true,
+        },
+        {
+          id: 'dc-2',
+          text: `Bond ${inverter.shortName} PE chassis lug, each battery front Ground lug, and the RuiXU steel cabinet to the building EGC (6 AWG).`,
+        },
+        {
+          id: 'dc-3',
+          text: 'Open the lockable side panel and land each pack’s equal-length red (+) and black (−) quick-lock leads onto the pre-assembled busbars, then reinstall protective covers.',
+        },
+        {
+          id: 'dc-4',
+          text: `Verify DC polarity with a multimeter before landing main diagonal take-off cables onto ${inverter.shortName} BATT+ and BATT− lugs (10–12 Nm).`,
+          critical: true,
+        },
+      ],
+      safetyWarning:
+        'Always reinstall the cabinet’s clear busbar protective covers after torquing side-panel lugs to prevent accidental tool shorts across high-fault-current copper busbars.',
+    },
+    {
+      id: 'bms-comms',
+      number: '03',
+      title: 'BMS Communication & ADD DIP Addressing',
+      shortTitle: 'BMS & DIPs',
+      estimatedTime: '20–30 min',
+      toolsRequired: ['Fine Flathead / Pick', 'Shielded CAT5e/6 Cables', 'RJ45 Continuity Tester'],
+      summary: `Set the red ADD DIP switch block on Master Pack #1 while powered off, daisy-chain C-DOWN to C-UP down the 10-pack stack, and connect Master C-UP to the ${inverter.shortName} BMS/CAN port.`,
+      keySpecs: [
+        { label: 'Recommended Bus', value: 'CAN (500 kbps)' },
+        { label: `${inverter.shortName} CAN Pins`, value: 'Pin 4 (CAN-H) / Pin 5 (CAN-L)' },
+        { label: 'Battery Daisy-Chain', value: 'C-DOWN → C-UP (T568B)' },
+        { label: 'Target Protocol', value: inverter.bmsProtocolShort },
+      ],
+      checklist: [
+        {
+          id: 'bms-1',
+          text: `With all packs powered OFF, configure Master Battery #1 ADD DIP switches (${inverter.bmsDipNote})`,
+          critical: true,
+        },
+        {
+          id: 'bms-2',
+          text: 'Leave all Slave RX-LFP48100H packs (#2–#10) at factory default OFF DIP positions.',
+        },
+        {
+          id: 'bms-3',
+          text: 'Daisy-chain Master C-DOWN (bottom RJ45) to Slave #2 C-UP (top RJ45) down through Pack #10 using straight-through CAT5e/6 patch cables.',
+        },
+        {
+          id: 'bms-4',
+          text: `Connect Master C-UP (top RJ45) to ${inverter.shortName} BMS/CAN port (verify Pins 4 & 5 mapping) to prevent ${inverter.commFaultCode}; leave green DRY CONTACT open unless using external signaling.`,
+          critical: true,
+        },
+      ],
+      safetyWarning:
+        'After adjusting ADD DIP switches, press RST or power-cycle the Master pack off and on so the BMS loads the new protocol ID.',
+    },
+    {
+      id: 'solar-pv',
+      number: '04',
+      title: `${inverter.mpptCount}-MPPT Solar PV String Wiring`,
+      shortTitle: 'Solar PV',
+      estimatedTime: '45–60 min',
+      toolsRequired: ['MC4 Crimper & Spanner', '600V+ CAT III Multimeter', '10 AWG PV Wire'],
+      summary: `Connect up to ${inverter.maxPvKw} kW of solar PV across ${inverter.mpptCount} independent MPPT channels (${inverter.mpptCurrentLabel}) through an external 600V DC isolator and Type 2 DC SPD before landing at ${inverter.shortName} PV inputs.`,
+      keySpecs: [
+        { label: 'Max PV Open Circuit', value: `${inverter.maxPvVoc} Vdc Hard Limit` },
+        { label: 'MPPT Operating Window', value: inverter.mpptWindowV },
+        { label: 'Max Input Current', value: inverter.mpptCurrentLabel },
+        { label: 'PV Conductor', value: '10 AWG PV Wire + 600V Isolator' },
+      ],
+      checklist: [
+        {
+          id: 'pv-1',
+          text: `Calculate cold-weather string Voc at record winter low temp and confirm it remains strictly < ${inverter.maxPvVoc} Vdc.`,
+          critical: true,
+        },
+        {
+          id: 'pv-2',
+          text: `Ensure the ${inverter.shortName} integrated DC PV disconnect switch is OFF and install an external 600V DC isolator + Type 2 DC SPD if required by NEC.`,
+        },
+        {
+          id: 'pv-3',
+          text: 'Check polarity and open-circuit voltage of every PV string with a CAT III 600V+ multimeter before landing terminals.',
+        },
+        {
+          id: 'pv-4',
+          text: `${inverter.pvBlockNote} Never bridge PV+ or PV− to equipment ground.`,
+        },
+      ],
+      safetyWarning: `Exceeding ${inverter.maxPvVoc} Vdc Voc on cold sunny mornings permanently destroys ${inverter.shortName} MPPT input stages and voids warranty coverage.`,
+    },
+    {
+      id: 'ac-split',
+      number: '05',
+      title: 'Split-Phase AC Grid, Gen & Smart Load',
+      shortTitle: 'AC Grid & Gen',
+      estimatedTime: '60–90 min',
+      toolsRequired: ['LOTO Lockout Kit', 'Copper Conductors + Ferrules', 'AC Clamp Meter'],
+      summary: `Terminate 120V/240V split-phase L1, L2, Neutral, and PE conductors inside the ${inverter.shortName} AC bay at the Grid (${inverter.gridBreakerLabel}), Load (${inverter.loadBreakerLabel}), and Gen/Smart (${inverter.genSmartLabel}) terminals.`,
+      keySpecs: [
+        { label: 'Load Output Rating', value: inverter.loadBreakerLabel },
+        { label: 'Grid Input / Bypass', value: inverter.gridBreakerLabel },
+        { label: 'Generator / Smart Load', value: inverter.genSmartLabel },
+        { label: 'AC Conductor Spec', value: inverter.acConductorSpec },
+      ],
+      checklist: [
+        {
+          id: 'ac-1',
+          text: `Lock out main utility breaker (LOTO) and verify 0 VAC across L1–L2, L1–N, and L2–N before opening ${inverter.shortName} wiring cover.`,
+          critical: true,
+        },
+        {
+          id: 'ac-2',
+          text: `Land Grid Input L1, L2, N, PE using ${inverter.acConductorSpec}; torque terminal lugs to manual spec.`,
+        },
+        {
+          id: 'ac-3',
+          text: `Land Backup/Main Load Panel on LOAD L1, L2, N, PE (${inverter.loadBreakerLabel}; never back-feed main service without approved interlock/PCS).`,
+        },
+        {
+          id: 'ac-4',
+          text: `Wire backup generator exclusively to the dedicated GEN terminal block (${inverter.genSmartLabel}) and connect 2-wire auto-start dry contact if used.`,
+          critical: true,
+        },
+      ],
+      safetyWarning:
+        'Do not create a second Neutral-to-Ground bond inside a backup subpanel when Grid Input neutral is bonded at the main service panel.',
+    },
+    {
+      id: 'commissioning',
+      number: '06',
+      title: 'Power-Up Sequence & Self-Heating Check',
+      shortTitle: 'Commissioning',
+      estimatedTime: '30–45 min',
+      toolsRequired: ['Digital Multimeter', inverter.monitoringApp, 'Infrared Thermometer'],
+      summary: `Energize the 10-bay battery cabinet first, close the ${inverter.shortName} DC battery breaker (${inverter.battBreakerLabel}), verify closed-loop SOC without ${inverter.commFaultCode}, then switch on the PV disconnect and AC breakers.`,
+      keySpecs: [
+        { label: 'Boot Order', value: 'Slaves → Master → DC Brk → PV → AC' },
+        { label: 'Heater Start Temp', value: '≤ 5°C (41°F) w/ Charge ≥ 0.05C' },
+        { label: 'Heater Stop Temp', value: '> 12°C (53.6°F) Auto Off' },
+        { label: 'Heater Power Draw', value: '250W – 480W per -H Pack' },
+      ],
+      checklist: [
+        {
+          id: 'com-1',
+          text: 'Switch ON Slave pack Power Rocker Switches (#2–#10) first, then Master Pack #1 switch and verify M/S + green RUN LEDs.',
+          critical: true,
+        },
+        {
+          id: 'com-2',
+          text: `Close the ${inverter.shortName} DC Battery Breaker (${inverter.battBreakerLabel}); confirm LCD display boots cleanly and reinstall the wiring cover.`,
+        },
+        {
+          id: 'com-3',
+          text: `Select Battery Type = ${inverter.bmsProtocolShort} in ${inverter.shortName} LCD; confirm real-time pack SOC % populates and ${inverter.commFaultCode} is absent.`,
+          critical: true,
+        },
+        {
+          id: 'com-4',
+          text: `Rotate the ${inverter.shortName} DC PV Switch ON, then close AC Grid & Load breakers; verify -H heating if cell temp < 5°C.`,
+        },
+      ],
+      safetyWarning:
+        'In freezing conditions (-20°C to 5°C), the RX-LFP48100H draws 250W–480W per pack from the charger to warm cells to >12°C before accepting full charge current.',
+    },
+  ];
+}
+
+export const INSTALL_STEPS: InstallStep[] = getInstallSteps(INVERTER_PROFILES[0]);
 
 export type LcdCategory = 'all' | 'bms' | 'charging' | 'ac-aux';
 
@@ -353,73 +578,77 @@ export interface LcdSettingRow {
   dynamicField?: 'chargeCurrent' | 'gridChargeCurrent';
 }
 
-export const LCD_SETTINGS: LcdSettingRow[] = [
-  {
-    parameter: 'Battery Type / Mode',
-    category: 'bms',
-    closedLoopValue: 'Lithium (Li-BMS)',
-    openLoopValue: 'User-Defined (USE)',
-    notes: 'Use Li-BMS whenever CAN/RS485 cable is connected between Master pack and Sunon12.',
-  },
-  {
-    parameter: 'BMS Protocol',
-    category: 'bms',
-    closedLoopValue: 'Pylon CAN (PYL)',
-    openLoopValue: 'Disabled / None',
-    notes: 'Matches RX-LFP48100H Master DIP 5-6-7 set to 0-1-0 (OFF-ON-OFF).',
-  },
-  {
-    parameter: 'Bulk / Absorption Voltage',
-    category: 'charging',
-    closedLoopValue: 'BMS Controlled (56.0V)',
-    openLoopValue: '56.0 Vdc (Max 57.6V)',
-    notes: 'Closed-loop locks voltage fields to BMS telemetry; 56.0V prevents high-cell OVP spikes.',
-  },
-  {
-    parameter: 'Float Charge Voltage',
-    category: 'charging',
-    closedLoopValue: 'BMS Controlled (54.6V)',
-    openLoopValue: '54.6 Vdc',
-    notes: 'Maintains ~98–99% resting SOC without continuous top-end cell stress.',
-  },
-  {
-    parameter: 'Low DC Cut-Off / Shutdown',
-    category: 'bms',
-    closedLoopValue: '10% – 15% SOC (44.8V)',
-    openLoopValue: '44.8 Vdc',
-    notes: 'Preserves reserve capacity for BMS wake-up and cold-climate self-heating start.',
-  },
-  {
-    parameter: 'Max Combined Charge Current',
-    category: 'charging',
-    closedLoopValue: 'Calculated (50A × Packs)',
-    openLoopValue: 'Calculated (50A × Packs)',
-    notes: '50A recommended / 70A max per RX-LFP48100H module; Sunon12 hard cap is 250A.',
-    dynamicField: 'chargeCurrent',
-  },
-  {
-    parameter: 'Max AC Grid / Gen Charge',
-    category: 'charging',
-    closedLoopValue: 'Calculated (≤ 160A)',
-    openLoopValue: 'Calculated (≤ 160A)',
-    notes: 'Capped at Sunon12 160A AC charger limit or bank max charge current, whichever is lower.',
-    dynamicField: 'gridChargeCurrent',
-  },
-  {
-    parameter: 'Generator Auto-Start Trigger',
-    category: 'ac-aux',
-    closedLoopValue: 'Start ≤ 20% SOC · Stop 90%',
-    openLoopValue: 'Start ≤ 48.0V · Stop 54.4V',
-    notes: 'Dry contact closes on low threshold; ensure generator input is wired to dedicated GEN port.',
-  },
-  {
-    parameter: 'Smart Load Output',
-    category: 'ac-aux',
-    closedLoopValue: 'ON ≥ 85% SOC · OFF ≤ 60%',
-    openLoopValue: 'ON ≥ 53.8V · OFF ≤ 51.6V',
-    notes: 'Diverts excess PV (up to 60A) to water heaters, EVSE, or shop loads when bank is nearly full.',
-  },
-];
+export function getLcdSettings(inverter: InverterProfile): LcdSettingRow[] {
+  return [
+    {
+      parameter: 'Battery Type / Mode',
+      category: 'bms',
+      closedLoopValue: 'Lithium (Li-BMS)',
+      openLoopValue: 'Lead-Acid / User-Defined (USE)',
+      notes: `Use Li-BMS whenever CAN/RS485 cable is connected between Master pack and ${inverter.shortName}.`,
+    },
+    {
+      parameter: 'BMS Protocol',
+      category: 'bms',
+      closedLoopValue: inverter.bmsProtocolLabel,
+      openLoopValue: 'Disabled / Open-Loop Voltage',
+      notes: inverter.bmsDipNote,
+    },
+    {
+      parameter: 'Bulk / Absorption Voltage',
+      category: 'charging',
+      closedLoopValue: 'BMS Controlled (56.0V)',
+      openLoopValue: '56.0 Vdc (Max 57.6V)',
+      notes: 'Closed-loop locks voltage fields to BMS telemetry; 56.0V prevents high-cell OVP spikes.',
+    },
+    {
+      parameter: 'Float Charge Voltage',
+      category: 'charging',
+      closedLoopValue: 'BMS Controlled (54.6V)',
+      openLoopValue: '54.6 Vdc',
+      notes: 'Maintains ~98–99% resting SOC without continuous top-end cell stress.',
+    },
+    {
+      parameter: 'Low DC Cut-Off / Shutdown',
+      category: 'bms',
+      closedLoopValue: '10% – 15% SOC (44.8V)',
+      openLoopValue: '44.8 Vdc',
+      notes: 'Preserves reserve capacity for BMS wake-up and cold-climate self-heating start.',
+    },
+    {
+      parameter: 'Max Combined Charge Current',
+      category: 'charging',
+      closedLoopValue: 'Calculated (50A × Packs)',
+      openLoopValue: 'Calculated (50A × Packs)',
+      notes: `50A recommended / 70A max per RX-LFP48100H module; ${inverter.shortName} hard cap is ${inverter.maxChargeAmps}A.`,
+      dynamicField: 'chargeCurrent',
+    },
+    {
+      parameter: 'Max AC Grid / Gen Charge',
+      category: 'charging',
+      closedLoopValue: `Calculated (≤ ${inverter.maxGridChargeAmps}A)`,
+      openLoopValue: `Calculated (≤ ${inverter.maxGridChargeAmps}A)`,
+      notes: `Capped at ${inverter.shortName} ${inverter.maxGridChargeAmps}A AC charger limit or bank max charge current, whichever is lower.`,
+      dynamicField: 'gridChargeCurrent',
+    },
+    {
+      parameter: 'Generator Auto-Start Trigger',
+      category: 'ac-aux',
+      closedLoopValue: 'Start ≤ 20% SOC · Stop 90%',
+      openLoopValue: 'Start ≤ 48.0V · Stop 54.4V',
+      notes: `Dry contact closes on low threshold; wire generator to dedicated GEN port (${inverter.genSmartLabel}).`,
+    },
+    {
+      parameter: 'Smart Load Output',
+      category: 'ac-aux',
+      closedLoopValue: 'ON ≥ 85% SOC · OFF ≤ 60%',
+      openLoopValue: 'ON ≥ 53.8V · OFF ≤ 51.6V',
+      notes: `Diverts excess PV (${inverter.genSmartLabel}) to water heaters, EVSE, or shop loads when bank is nearly full.`,
+    },
+  ];
+}
+
+export const LCD_SETTINGS: LcdSettingRow[] = getLcdSettings(INVERTER_PROFILES[0]);
 
 export interface FaultCodeItem {
   code: string;
@@ -430,56 +659,60 @@ export interface FaultCodeItem {
   fix: string;
 }
 
-export const FAULT_CODES: FaultCodeItem[] = [
-  {
-    code: 'Error 49',
-    severity: 'critical',
-    title: 'BMS Communication Fault',
-    cause: 'Mismatched CAN/RS485 RJ45 pinout, cable plugged into Slave pack instead of Master, or wrong DIP protocol.',
-    meterCheck: 'Measure ~60Ω between CAN-H (Pin 4) and CAN-L (Pin 5) when connected; confirm continuity on Master C-UP cable.',
-    fix: 'Verify Master DIP 5-6-7 = OFF-ON-OFF, move cable to Master C-UP port, confirm Pin 4 (CAN-H) & Pin 5 (CAN-L) continuity, and reboot stack.',
-  },
-  {
-    code: 'Cold Lockout',
-    severity: 'info',
-    title: 'Low-Temp Charge Pause (< 0°C)',
-    cause: 'Internal cell temperature is below freezing; BMS blocks cell charging while activating internal -H pads.',
-    meterCheck: 'Clamp DC bus while PV/Grid is active: expect 5A–9.5A per pack feeding heaters while LCD reports 0A net cell charge.',
-    fix: 'Keep PV or Grid charge source active (≥ 0.05C / ~5A per pack). Heater draws 250–480W/pack until cells warm past 12°C, then charging resumes automatically.',
-  },
-  {
-    code: 'OVP / Cell High',
-    severity: 'warning',
-    title: 'High Battery Voltage Trip (> 57.6V)',
-    cause: 'Open-loop bulk voltage set too high (≥ 58.4V) or single unbalanced cell hitting 3.65V during bulk tail.',
-    meterCheck: 'Measure DC bus voltage at Sunon12 BATT+/BATT− lugs; compare against Elekeeper individual cell delta (> 50 mV indicates imbalance).',
-    fix: 'Lower absorption to 55.6V–56.0V, allow top balancing at 55.2V for 2 hours, or enable closed-loop Pylon CAN BMS control.',
-  },
-  {
-    code: 'PV Over-Volt',
-    severity: 'critical',
-    title: 'MPPT DC Bus > 500 Vdc',
-    cause: 'Too many solar panels wired in series; cold morning temperatures drove string Voc past 500V.',
-    meterCheck: 'Turn PV rotary switch OFF and measure open-circuit voltage at PV1/PV2 isolator input with CAT III 600V+ multimeter.',
-    fix: 'Open PV isolator immediately and split long strings into parallel strings or reduce panels per series string so cold Voc < 480V.',
-  },
-  {
-    code: 'BUS Imbalance',
-    severity: 'warning',
-    title: 'Uneven Pack Current / SOC Drift',
-    cause: 'Unequal jumper cable lengths, loose busbar lug, or non-diagonal inverter main cable take-off.',
-    meterCheck: 'Use a DC clamp meter on each pack’s positive lead under a 4 kW load; healthy packs share current within ±10%.',
-    fix: 'Verify diagonal take-off (+ from top of busbar, − from bottom), verify equal-length leads, and re-torque all M8 lugs to 10–12 Nm.',
-  },
-  {
-    code: 'N-G Fault',
-    severity: 'critical',
-    title: 'GFCI Trip / Neutral-Ground Loop',
-    cause: 'Second Neutral-to-Ground bonding screw left installed inside critical-loads subpanel while grid is connected.',
-    meterCheck: 'With AC breakers OFF, verify single N-G bond exists at main service entrance only and subpanel neutral bar is isolated from chassis.',
-    fix: 'Remove the green bonding screw/strap in the backup subpanel so neutral and equipment ground remain strictly separated downstream.',
-  },
-];
+export function getFaultCodes(inverter: InverterProfile): FaultCodeItem[] {
+  return [
+    {
+      code: inverter.commFaultCode,
+      severity: 'critical',
+      title: 'BMS Communication Fault',
+      cause: 'Mismatched CAN/RS485 RJ45 pinout, cable plugged into Slave pack instead of Master, or wrong DIP protocol.',
+      meterCheck: 'Measure ~60Ω between CAN-H (Pin 4) and CAN-L (Pin 5) when connected; confirm continuity on Master C-UP cable.',
+      fix: `Verify Master DIP protocol (${inverter.bmsProtocolShort}), move cable to Master C-UP port, confirm Pin 4 (CAN-H) & Pin 5 (CAN-L) continuity, and reboot stack.`,
+    },
+    {
+      code: 'Cold Lockout',
+      severity: 'info',
+      title: 'Low-Temp Charge Pause (< 0°C)',
+      cause: 'Internal cell temperature is below freezing; BMS blocks cell charging while activating internal -H pads.',
+      meterCheck: 'Clamp DC bus while PV/Grid is active: expect 5A–9.5A per pack feeding heaters while LCD reports 0A net cell charge.',
+      fix: 'Keep PV or Grid charge source active (≥ 0.05C / ~5A per pack). Heater draws 250–480W/pack until cells warm past 12°C, then charging resumes automatically.',
+    },
+    {
+      code: 'OVP / Cell High',
+      severity: 'warning',
+      title: 'High Battery Voltage Trip (> 57.6V)',
+      cause: 'Open-loop bulk voltage set too high (≥ 58.4V) or single unbalanced cell hitting 3.65V during bulk tail.',
+      meterCheck: `Measure DC bus voltage at ${inverter.shortName} BATT+/BATT− lugs; compare against individual cell delta (> 50 mV indicates imbalance).`,
+      fix: `Lower absorption to 55.6V–56.0V, allow top balancing at 55.2V for 2 hours, or enable closed-loop ${inverter.bmsProtocolShort} BMS control.`,
+    },
+    {
+      code: 'PV Over-Volt',
+      severity: 'critical',
+      title: `MPPT DC Bus > ${inverter.maxPvVoc} Vdc`,
+      cause: `Too many solar panels wired in series; cold morning temperatures drove string Voc past ${inverter.maxPvVoc}V.`,
+      meterCheck: 'Turn PV rotary switch OFF and measure open-circuit voltage at PV isolator input with CAT III 600V+ multimeter.',
+      fix: `Open PV isolator immediately and split long strings into parallel strings or reduce panels per series string so cold Voc < ${inverter.maxPvVoc - 20}V.`,
+    },
+    {
+      code: 'BUS Imbalance',
+      severity: 'warning',
+      title: 'Uneven Pack Current / SOC Drift',
+      cause: 'Unequal jumper cable lengths, loose busbar lug, or non-diagonal inverter main cable take-off.',
+      meterCheck: 'Use a DC clamp meter on each pack’s positive lead under a 4 kW load; healthy packs share current within ±10%.',
+      fix: 'Verify diagonal take-off (+ from top of busbar, − from bottom), verify equal-length leads, and re-torque all M8 lugs to 10–12 Nm.',
+    },
+    {
+      code: 'N-G Fault',
+      severity: 'critical',
+      title: 'GFCI Trip / Neutral-Ground Loop',
+      cause: 'Second Neutral-to-Ground bonding screw left installed inside critical-loads subpanel while grid is connected.',
+      meterCheck: 'With AC breakers OFF, verify single N-G bond exists at main service entrance only and subpanel neutral bar is isolated from chassis.',
+      fix: 'Remove the green bonding screw/strap in the backup subpanel so neutral and equipment ground remain strictly separated downstream.',
+    },
+  ];
+}
+
+export const FAULT_CODES: FaultCodeItem[] = getFaultCodes(INVERTER_PROFILES[0]);
 
 export interface BootSequenceStep {
   id: string;
@@ -490,53 +723,57 @@ export interface BootSequenceStep {
   expectedFeedback: string;
 }
 
-export const BOOT_SEQUENCE: BootSequenceStep[] = [
-  {
-    id: 'boot-slaves',
-    order: 1,
-    label: 'Switch ON Slave Packs (#2–#N)',
-    component: 'RX-LFP48100H Slaves',
-    detail: 'Flip the front Power Rocker Switch to (I) on all Slave packs first while Sunon12 breakers remain OFF.',
-    expectedFeedback: 'Green RUN LEDs flash; ALM stays off; packs enter standby.',
-  },
-  {
-    id: 'boot-master',
-    order: 2,
-    label: 'Switch ON Master Pack (#1)',
-    component: 'RX-LFP48100H Master',
-    detail: 'Flip Master Pack #1 Power Switch to (I). Wait 5 seconds for auto-addressing across the C-DOWN/C-UP chain.',
-    expectedFeedback: 'M/S indicator locks Master role; green RUN + SOC LEDs illuminate.',
-  },
-  {
-    id: 'boot-300a',
-    order: 3,
-    label: 'Close Sunon12 300A Battery Breaker',
-    component: 'Sunon12 Internal Bay',
-    detail: 'Close the red 300A DC Battery Breaker inside the lower wiring bay to pre-charge capacitors and boot the inverter.',
-    expectedFeedback: 'Upper LCD touchscreen powers on; bus voltage reads ~51–53 Vdc.',
-  },
-  {
-    id: 'boot-bms',
-    order: 4,
-    label: 'Verify Pylon CAN & Live SOC %',
-    component: 'Sunon12 LCD Menu',
-    detail: 'Set Battery Type = Lithium (PYL). Confirm real-time SOC %, total Ah capacity, and zero Error 49 faults. Reinstall wiring cover.',
-    expectedFeedback: 'LCD displays live SOC %, BMS charge limit, and cell temperature.',
-  },
-  {
-    id: 'boot-pv',
-    order: 5,
-    label: 'Rotate Left-Side PV Switch ON',
-    component: 'Sunon12 DC PV Isolator',
-    detail: 'Close external PV isolator (if installed) and turn the left-side red rotary PV Switch to ON.',
-    expectedFeedback: 'MPPT1 & MPPT2 lock within 90–450V window and begin ramping watts.',
-  },
-  {
-    id: 'boot-ac',
-    order: 6,
-    label: 'Close AC Grid (63A) & Load (125A)',
-    component: 'Sunon12 AC Breakers',
-    detail: 'Close Grid 63A first to sync split-phase 60Hz, then close Load 125A (and Smart/Gen 60A as needed).',
-    expectedFeedback: '120V/240V split-phase output online; system fully commissioned.',
-  },
-];
+export function getBootSequence(inverter: InverterProfile): BootSequenceStep[] {
+  return [
+    {
+      id: 'boot-slaves',
+      order: 1,
+      label: 'Switch ON Slave Packs (#2–#N)',
+      component: 'RX-LFP48100H Slaves',
+      detail: `Flip the front Power Rocker Switch to (I) on all Slave packs first while ${inverter.shortName} breakers remain OFF.`,
+      expectedFeedback: 'Green RUN LEDs flash; ALM stays off; packs enter standby.',
+    },
+    {
+      id: 'boot-master',
+      order: 2,
+      label: 'Switch ON Master Pack (#1)',
+      component: 'RX-LFP48100H Master',
+      detail: 'Flip Master Pack #1 Power Switch to (I). Wait 5 seconds for auto-addressing across the C-DOWN/C-UP chain.',
+      expectedFeedback: 'M/S indicator locks Master role; green RUN + SOC LEDs illuminate.',
+    },
+    {
+      id: 'boot-300a',
+      order: 3,
+      label: `Close ${inverter.shortName} DC Battery Breaker`,
+      component: `${inverter.shortName} DC Bay`,
+      detail: `Close the battery DC breaker (${inverter.battBreakerLabel}) to pre-charge capacitors and boot the inverter.`,
+      expectedFeedback: 'LCD display powers on; bus voltage reads ~51–53 Vdc.',
+    },
+    {
+      id: 'boot-bms',
+      order: 4,
+      label: `Verify ${inverter.bmsProtocolShort} & Live SOC %`,
+      component: `${inverter.shortName} LCD Menu`,
+      detail: `Set Battery Type = ${inverter.bmsProtocolShort}. Confirm real-time SOC %, total Ah capacity, and zero ${inverter.commFaultCode} faults. Reinstall wiring cover.`,
+      expectedFeedback: 'LCD displays live SOC %, BMS charge limit, and cell temperature.',
+    },
+    {
+      id: 'boot-pv',
+      order: 5,
+      label: `Rotate ${inverter.shortName} PV Switch ON`,
+      component: `${inverter.shortName} DC PV Isolator`,
+      detail: 'Close external PV isolator (if installed) and turn the integrated DC PV rotary switch to ON.',
+      expectedFeedback: `All ${inverter.mpptCount} MPPT channel(s) lock within ${inverter.mpptWindowV} and begin ramping watts.`,
+    },
+    {
+      id: 'boot-ac',
+      order: 6,
+      label: `Close AC Grid (${inverter.gridBreakerLabel.split(' ')[0]}) & Load`,
+      component: `${inverter.shortName} AC Breakers`,
+      detail: `Close Grid breaker (${inverter.gridBreakerLabel}) first to sync split-phase 60Hz, then close Load (${inverter.loadBreakerLabel}) and Gen/Smart as needed.`,
+      expectedFeedback: `120V/240V split-phase output (${inverter.continuousKw} kW) online; system fully commissioned.`,
+    },
+  ];
+}
+
+export const BOOT_SEQUENCE: BootSequenceStep[] = getBootSequence(INVERTER_PROFILES[0]);

@@ -11,12 +11,15 @@ import {
 } from 'lucide-react';
 import {
   BankSpecs,
-  FAULT_CODES,
-  LCD_SETTINGS,
+  getFaultCodes,
+  getLcdSettings,
+  InverterProfile,
   LcdCategory,
+  LcdSettingRow,
 } from '../data/systemData';
 
 interface InverterSettingsMatrixProps {
+  inverter: InverterProfile;
   bankSpecs: BankSpecs;
 }
 
@@ -32,6 +35,7 @@ const PANEL_PRESETS = [
 ];
 
 export const InverterSettingsMatrix: React.FC<InverterSettingsMatrixProps> = ({
+  inverter,
   bankSpecs,
 }) => {
   const [commMode, setCommMode] = useState<'closed' | 'open'>('closed');
@@ -48,6 +52,9 @@ export const InverterSettingsMatrix: React.FC<InverterSettingsMatrixProps> = ({
   // Fault Triage Filter
   const [faultFilter, setFaultFilter] = useState<'all' | 'critical' | 'other'>('all');
 
+  const lcdSettings = getLcdSettings(inverter);
+  const faultCodes = getFaultCodes(inverter);
+
   // Monocrystalline Voc temp coefficient ~ -0.28% / °C below 25°C STC
   const tempDeltaC = Math.max(0, 25 - minAmbientC);
   const vocMultiplier = 1 + tempDeltaC * 0.0028;
@@ -55,43 +62,47 @@ export const InverterSettingsMatrix: React.FC<InverterSettingsMatrixProps> = ({
   const coldStringVoc = +(stcStringVoc * vocMultiplier).toFixed(1);
   const totalMpptIsc = +(panelIsc * parallelStrings).toFixed(1);
 
-  const isOver500V = coldStringVoc >= 500;
-  const isNearCeiling = coldStringVoc >= 460 && coldStringVoc < 500;
-  const isBelowMppt = stcStringVoc < 120;
-  const isOver32A = totalMpptIsc > 32;
+  const maxVocLimit = inverter.maxPvVoc;
+  const cautionVocLimit = inverter.cautionPvVoc;
+  const maxIscLimit = inverter.maxMpptIscA;
 
-  // Position on 0-560V visual bar
-  const gaugeMaxV = 560;
+  const isOverMaxVoc = coldStringVoc >= maxVocLimit;
+  const isNearCeiling = coldStringVoc >= cautionVocLimit && coldStringVoc < maxVocLimit;
+  const isBelowMppt = stcStringVoc < inverter.minMpptStartV;
+  const isOverMaxIsc = totalMpptIsc > maxIscLimit;
+
+  // Position on visual safety bar (0 to maxVocLimit + 60V)
+  const gaugeMaxV = maxVocLimit + 60;
   const coldMarkerPct = Math.min(100, (coldStringVoc / gaugeMaxV) * 100);
   const stcMarkerPct = Math.min(100, (stcStringVoc / gaugeMaxV) * 100);
 
   const filteredSettings =
     categoryFilter === 'all'
-      ? LCD_SETTINGS
-      : LCD_SETTINGS.filter((row) => row.category === categoryFilter);
+      ? lcdSettings
+      : lcdSettings.filter((row) => row.category === categoryFilter);
 
   const filteredFaults =
     faultFilter === 'all'
-      ? FAULT_CODES
+      ? faultCodes
       : faultFilter === 'critical'
-      ? FAULT_CODES.filter((f) => f.severity === 'critical')
-      : FAULT_CODES.filter((f) => f.severity !== 'critical');
+      ? faultCodes.filter((f) => f.severity === 'critical')
+      : faultCodes.filter((f) => f.severity !== 'critical');
 
-  const getResolvedRowValue = (row: (typeof LCD_SETTINGS)[number]) => {
+  const getResolvedRowValue = (row: LcdSettingRow) => {
     if (row.dynamicField === 'chargeCurrent') {
       return `${bankSpecs.recommendedChargeAmps}A Rec (Max ${bankSpecs.maxChargeAmps}A)`;
     }
     if (row.dynamicField === 'gridChargeCurrent') {
-      return `${Math.min(bankSpecs.recommendedChargeAmps, 160)}A Rec (Cap ${bankSpecs.maxGridChargeAmps}A)`;
+      return `${Math.min(bankSpecs.recommendedChargeAmps, inverter.maxGridChargeAmps)}A Rec (Cap ${bankSpecs.maxGridChargeAmps}A)`;
     }
     return commMode === 'closed' ? row.closedLoopValue : row.openLoopValue;
   };
 
   const handleCopySettings = async () => {
-    const header = `RuiXU Sunon12 LCD Config (${bankSpecs.batteryCount}x RX-LFP48100H = ${bankSpecs.nominalKwh} kWh | ${
-      commMode === 'closed' ? 'Closed-Loop Pylon CAN' : 'Open-Loop User-Defined'
+    const header = `${inverter.name} LCD Config (${bankSpecs.batteryCount}x RX-LFP48100H = ${bankSpecs.nominalKwh} kWh | ${
+      commMode === 'closed' ? `Closed-Loop ${inverter.bmsProtocolShort}` : 'Open-Loop User-Defined'
     })`;
-    const lines = LCD_SETTINGS.map(
+    const lines = lcdSettings.map(
       (row) => `- ${row.parameter}: ${getResolvedRowValue(row)}`
     );
     const payload = [header, ...lines].join('\n');
@@ -109,10 +120,10 @@ export const InverterSettingsMatrix: React.FC<InverterSettingsMatrixProps> = ({
       <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
         <div>
           <div className="text-xs font-mono text-slate-500 dark:text-slate-400 mb-2">
-            Touchscreen LCD &amp; Elekeeper App Configuration · {bankSpecs.batteryCount}× RX-LFP48100H
+            LCD &amp; {inverter.monitoringApp} Configuration · {bankSpecs.batteryCount}× RX-LFP48100H
           </div>
           <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-slate-100 tracking-tight text-balance">
-            Sunon12 Inverter Settings &amp; Cold-Weather Safeguards
+            {inverter.shortName} Inverter Settings &amp; Cold-Weather Safeguards
           </h2>
         </div>
 
@@ -194,7 +205,7 @@ export const InverterSettingsMatrix: React.FC<InverterSettingsMatrixProps> = ({
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-500 dark:text-slate-400">
-                <th className="py-3 px-4">Sunon12 LCD / Elekeeper Parameter</th>
+                <th className="py-3 px-4">{inverter.shortName} LCD / App Parameter</th>
                 <th className="py-3 px-4">
                   {commMode === 'closed'
                     ? 'Closed-Loop Value (Recommended)'
@@ -237,7 +248,7 @@ export const InverterSettingsMatrix: React.FC<InverterSettingsMatrixProps> = ({
               </h3>
             </div>
             <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
-              500V Max · 32A/MPPT
+              {maxVocLimit}V Max · {maxIscLimit}A Isc/MPPT
             </span>
           </div>
 
@@ -363,19 +374,31 @@ export const InverterSettingsMatrix: React.FC<InverterSettingsMatrixProps> = ({
           <div className="mb-4">
             <div className="flex justify-between text-[10px] font-mono text-slate-500 dark:text-slate-400 mb-1">
               <span>0V</span>
-              <span>90V Start</span>
-              <span>450V MPPT Max</span>
-              <span className="text-red-600 dark:text-red-400 font-semibold">500V LIMIT</span>
+              <span>{inverter.minMpptStartV}V Start</span>
+              <span>{cautionVocLimit}V Caution</span>
+              <span className="text-red-600 dark:text-red-400 font-semibold">{maxVocLimit}V LIMIT</span>
             </div>
             <div className="relative h-4 rounded-md overflow-hidden bg-slate-200 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 flex">
-              {/* 0-90V (16%) */}
-              <div style={{ width: '16.1%' }} className="bg-slate-300 dark:bg-slate-700 h-full" />
-              {/* 90-450V Optimal MPPT (64.3%) */}
-              <div style={{ width: '64.3%' }} className="bg-emerald-200 dark:bg-emerald-900/70 h-full" />
-              {/* 450-500V Caution Margin (8.9%) */}
-              <div style={{ width: '8.9%' }} className="bg-amber-200 dark:bg-amber-800/70 h-full" />
-              {/* 500-560V Overvoltage Damage Zone (10.7%) */}
-              <div style={{ width: '10.7%' }} className="bg-red-300 dark:bg-red-900/80 h-full" />
+              {/* 0 to Start */}
+              <div
+                style={{ width: `${(inverter.minMpptStartV / gaugeMaxV) * 100}%` }}
+                className="bg-slate-300 dark:bg-slate-700 h-full"
+              />
+              {/* Start to Caution Optimal MPPT */}
+              <div
+                style={{ width: `${((cautionVocLimit - inverter.minMpptStartV) / gaugeMaxV) * 100}%` }}
+                className="bg-emerald-200 dark:bg-emerald-900/70 h-full"
+              />
+              {/* Caution to Max Limit */}
+              <div
+                style={{ width: `${((maxVocLimit - cautionVocLimit) / gaugeMaxV) * 100}%` }}
+                className="bg-amber-200 dark:bg-amber-800/70 h-full"
+              />
+              {/* Overvoltage Damage Zone */}
+              <div
+                style={{ width: `${(60 / gaugeMaxV) * 100}%` }}
+                className="bg-red-300 dark:bg-red-900/80 h-full"
+              />
 
               {/* STC Marker */}
               <div
@@ -388,7 +411,7 @@ export const InverterSettingsMatrix: React.FC<InverterSettingsMatrixProps> = ({
                 style={{ left: `${coldMarkerPct}%` }}
                 title={`Cold Voc: ${coldStringVoc}V`}
                 className={`absolute top-0 bottom-0 w-1.5 -translate-x-1/2 ${
-                  isOver500V ? 'bg-red-600' : isNearCeiling ? 'bg-amber-600' : 'bg-blue-600'
+                  isOverMaxVoc ? 'bg-red-600' : isNearCeiling ? 'bg-amber-600' : 'bg-blue-600'
                 }`}
               />
             </div>
@@ -405,7 +428,7 @@ export const InverterSettingsMatrix: React.FC<InverterSettingsMatrixProps> = ({
               <div className="text-[11px] text-slate-500 dark:text-slate-400">Cold Voc ({minAmbientC}°C)</div>
               <div
                 className={`text-base font-mono font-bold tabular-nums mt-0.5 ${
-                  isOver500V
+                  isOverMaxVoc
                     ? 'text-red-600 dark:text-red-400'
                     : isNearCeiling
                     ? 'text-amber-600 dark:text-amber-400'
@@ -416,16 +439,16 @@ export const InverterSettingsMatrix: React.FC<InverterSettingsMatrixProps> = ({
               </div>
             </div>
             <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-lg p-2.5">
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">Margin to 500V</div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">Margin to {maxVocLimit}V</div>
               <div className="text-base font-mono font-bold text-slate-900 dark:text-slate-100 tabular-nums mt-0.5">
-                {+(500 - coldStringVoc).toFixed(1)} V
+                {+(maxVocLimit - coldStringVoc).toFixed(1)} V
               </div>
             </div>
             <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-lg p-2.5">
               <div className="text-[11px] text-slate-500 dark:text-slate-400">MPPT Current</div>
               <div
                 className={`text-base font-mono font-bold tabular-nums mt-0.5 ${
-                  isOver32A ? 'text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-slate-100'
+                  isOverMaxIsc ? 'text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-slate-100'
                 }`}
               >
                 {totalMpptIsc} A
@@ -435,28 +458,28 @@ export const InverterSettingsMatrix: React.FC<InverterSettingsMatrixProps> = ({
 
           <div
             className={`p-3 rounded-lg border text-xs flex items-start gap-2 leading-relaxed ${
-              isOver500V || isOver32A
+              isOverMaxVoc || isOverMaxIsc
                 ? 'bg-red-50 dark:bg-red-950/45 border-red-200 dark:border-red-900 text-red-900 dark:text-red-200'
                 : isNearCeiling || isBelowMppt
                 ? 'bg-amber-50 dark:bg-amber-950/35 border-amber-200 dark:border-amber-900 text-amber-950 dark:text-amber-200'
                 : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-950 dark:text-emerald-200'
             }`}
           >
-            {isOver500V ? (
+            {isOverMaxVoc ? (
               <>
                 <AlertTriangle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
                 <span>
                   <strong>CRITICAL OVER-VOLTAGE: </strong>
-                  At {minAmbientC}°C, string Voc reaches {coldStringVoc}V, exceeding Sunon12&apos;s 500V limit.
-                  Remove at least {Math.ceil((coldStringVoc - 480) / (panelVoc * vocMultiplier))} panel(s) from series.
+                  At {minAmbientC}°C, string Voc reaches {coldStringVoc}V, exceeding {inverter.shortName}&apos;s {maxVocLimit}V limit.
+                  Remove at least {Math.ceil((coldStringVoc - (maxVocLimit - 20)) / (panelVoc * vocMultiplier))} panel(s) from series.
                 </span>
               </>
-            ) : isOver32A ? (
+            ) : isOverMaxIsc ? (
               <>
                 <AlertTriangle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
                 <span>
                   <strong>MPPT CURRENT LIMIT EXCEEDED: </strong>
-                  {parallelStrings} parallel strings produce {totalMpptIsc}A Isc, exceeding the 32A per-MPPT ceiling. Split across MPPT1 and MPPT2.
+                  {parallelStrings} parallel strings produce {totalMpptIsc}A Isc, exceeding {inverter.shortName}&apos;s {maxIscLimit}A per-MPPT Isc ceiling. Split across its {inverter.mpptCount} MPPT channels.
                 </span>
               </>
             ) : isNearCeiling ? (
@@ -464,7 +487,7 @@ export const InverterSettingsMatrix: React.FC<InverterSettingsMatrixProps> = ({
                 <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                 <span>
                   <strong>TIGHT VOLTAGE MARGIN: </strong>
-                  Cold Voc ({coldStringVoc}V) is within 40V of the 500V ceiling. Verify exact module β-Voc datasheet coefficient.
+                  Cold Voc ({coldStringVoc}V) is close to the {maxVocLimit}V ceiling. Verify exact module β-Voc datasheet coefficient.
                 </span>
               </>
             ) : isBelowMppt ? (
@@ -472,7 +495,7 @@ export const InverterSettingsMatrix: React.FC<InverterSettingsMatrixProps> = ({
                 <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                 <span>
                   <strong>LOW STRING VOLTAGE: </strong>
-                  {stcStringVoc}V is close to the 90V MPPT start floor; add 1–2 panels in series for better tracking efficiency.
+                  {stcStringVoc}V is close to the {inverter.minMpptStartV}V MPPT start floor; add 1–2 panels in series for better tracking efficiency.
                 </span>
               </>
             ) : (
@@ -480,7 +503,7 @@ export const InverterSettingsMatrix: React.FC<InverterSettingsMatrixProps> = ({
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                 <span>
                   <strong>SAFE MPPT ENVELOPE: </strong>
-                  Cold Voc ({coldStringVoc}V) stays safely under 500V and {totalMpptIsc}A stays within the 32A/MPPT input rating.
+                  Cold Voc ({coldStringVoc}V) stays safely under {maxVocLimit}V and {totalMpptIsc}A stays within {inverter.shortName}&apos;s {maxIscLimit}A/MPPT Isc rating.
                 </span>
               </>
             )}
@@ -533,7 +556,7 @@ export const InverterSettingsMatrix: React.FC<InverterSettingsMatrixProps> = ({
           </div>
 
           <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
-            Note: In closed-loop CAN mode, the Sunon12 displays 0A net battery charge during pre-heating while powering the internal heater load.
+            Note: In closed-loop CAN mode, the {inverter.shortName} displays 0A net battery charge during pre-heating while powering the internal heater load.
           </div>
         </div>
       </div>
@@ -551,7 +574,7 @@ export const InverterSettingsMatrix: React.FC<InverterSettingsMatrixProps> = ({
           <div className="inline-flex items-center p-0.5 bg-slate-100 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700">
             {(
               [
-                { id: 'all', label: `All (${FAULT_CODES.length})` },
+                { id: 'all', label: `All (${faultCodes.length})` },
                 { id: 'critical', label: 'Critical Lockouts' },
                 { id: 'other', label: 'Warnings & Thermal' },
               ] as const

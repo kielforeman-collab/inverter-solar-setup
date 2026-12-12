@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff, Info, Scale } from 'lucide-react';
-import { BankSpecs } from '../data/systemData';
+import { BankSpecs, InverterProfile } from '../data/systemData';
 
 interface HardwareElevationPanelProps {
+  inverter: InverterProfile;
   bankSpecs: BankSpecs;
   onSelectBatteryCount: (count: number) => void;
 }
@@ -26,6 +27,7 @@ const SUNON12_CLOSED_IMG = '/src/assets/images/sunon12_front_closed_179709303009
 const RUIXU_PACK_IMG = '/src/assets/images/rx_lfp48100h_front_panel.png';
 
 export const HardwareElevationPanel: React.FC<HardwareElevationPanelProps> = ({
+  inverter,
   bankSpecs,
   onSelectBatteryCount,
 }) => {
@@ -35,10 +37,10 @@ export const HardwareElevationPanel: React.FC<HardwareElevationPanelProps> = ({
 
   const partSpecs: Record<HardwarePartId, HardwarePartInfo> = {
     'sunon-lcd': {
-      title: 'RUiXU Sunon12 Touchscreen & Wi-Fi Interface',
-      rating: 'UL1741 SA · IP20 · 30.91" × 19.09" × 6.33" · 84.9 lbs',
+      title: `${inverter.name} Display & Wi-Fi Interface`,
+      rating: `${inverter.certifications} · ${inverter.enclosure} · ${inverter.dimensionsIn} · ${inverter.weightLbs} lbs`,
       detail:
-        'Configure Battery Type = Lithium (PYL), live SOC %, AC/PV priority, and max charge current (' +
+        `Configure Battery Type = ${inverter.bmsProtocolShort}, live SOC %, AC/PV priority, and max charge current (` +
         bankSpecs.recommendedChargeAmps +
         'A recommended for ' +
         bankSpecs.batteryCount +
@@ -46,15 +48,15 @@ export const HardwareElevationPanel: React.FC<HardwareElevationPanelProps> = ({
     },
     'pv-switch': {
       title: 'Integrated Rotary DC PV Disconnect Switch',
-      rating: '500 Vdc Max Voc · Dual 32A MPPT (24 kW Max)',
+      rating: `${inverter.maxPvVoc} Vdc Max Voc · ${inverter.mpptCurrentLabel} (${inverter.maxPvKw} kW Max)`,
       detail:
-        'Rotate OFF before landing or servicing PV1/PV2 strings. Leave OFF during commissioning until Pylon CAN closed-loop handshake succeeds.',
+        `Rotate OFF before landing or servicing PV strings (${inverter.mpptCount}× MPPT). Leave OFF during commissioning until ${inverter.bmsProtocolShort} closed-loop handshake succeeds.`,
     },
     'breaker-bay': {
-      title: 'Sunon12 Lower 5-Breaker & Terminal Compartment',
-      rating: '300A Batt · 63A Grid · 125A Load · 60A Smart/Gen',
+      title: `${inverter.shortName} Lower Breaker & Wiring Compartment`,
+      rating: `${inverter.battBreakerLabel} · ${inverter.gridBreakerLabel} · ${inverter.genSmartLabel}`,
       detail:
-        'Exposed lower bay houses all 5 DIN-rail breakers, heavy M8 copper battery lugs (10–12 Nm), PV1/PV2 blocks, CAN/RS485 PCB, and L1/L2/N/PE AC strip.',
+        `Lower wiring bay houses DC battery lugs (10–12 Nm), ${inverter.mpptCount}-MPPT PV inputs, CAN/RS485 BMS port, and 120V/240V split-phase L1/L2/N/PE AC terminals.`,
     },
     'dc-busbars': {
       title: 'RX6075177 Pre-Installed Vertical Copper Busbars',
@@ -66,7 +68,7 @@ export const HardwareElevationPanel: React.FC<HardwareElevationPanelProps> = ({
       title: `RX-LFP48100H 3U Modules (${bankSpecs.batteryCount}/10 Bays Populated)`,
       rating: `19.0" × 18.1" × 5.2" · 103.6 lbs ea · ${bankSpecs.nominalKwh} kWh`,
       detail:
-        'True-aspect 3U RX-LFP48100H front panels shown in the RX6075177 cabinet. Place Master Pack #1 at top (ADD DIP 5-6-7 = 0-1-0). Click any bay #1–#10 to resize bank.',
+        `True-aspect 3U RX-LFP48100H front panels shown in the RX6075177 cabinet. Place Master Pack #1 at top (${inverter.bmsDipNote}). Click any bay #1–#10 to resize bank.`,
     },
     casters: {
       title: 'RX6075177 Heavy-Duty Locking Casters',
@@ -92,7 +94,7 @@ export const HardwareElevationPanel: React.FC<HardwareElevationPanelProps> = ({
       <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/80 flex flex-wrap items-center justify-between gap-2">
         <div>
           <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-            RUiXU Sunon12 + RX6075177 10-Bay Cabinet Elevation
+            {inverter.name} + RX6075177 10-Bay Cabinet Elevation
           </div>
           <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
             True-Scale Hardware View · Click hotspots or rack bays (#1–#10)
@@ -117,13 +119,13 @@ export const HardwareElevationPanel: React.FC<HardwareElevationPanelProps> = ({
         </div>
       </div>
 
-      {/* True-Scale Photorealistic Technical Elevation SVG */}
+      {/* True-Scale Technical Elevation SVG */}
       <div className="flex-1 blueprint-grid bg-slate-50/40 dark:bg-slate-950/60 p-3 sm:p-4 flex items-center justify-center">
         <svg
           viewBox="0 0 676 552"
           className="w-full h-auto select-none"
           role="img"
-          aria-label="True-scale technical elevation of the RUiXU Sunon12 12kW inverter beside the RUiXU RX6075177 10-battery wheeled cabinet"
+          aria-label={`True-scale technical elevation of the ${inverter.name} inverter beside the RUiXU RX6075177 10-battery wheeled cabinet`}
         >
           <defs>
             <linearGradient id="elev-copper" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -150,9 +152,9 @@ export const HardwareElevationPanel: React.FC<HardwareElevationPanelProps> = ({
           <rect x="14" y="528" width="648" height="10" rx="2" className="fill-slate-200/80 dark:fill-slate-800/80" />
           <line x1="14" y1="528" x2="662" y2="528" stroke="#64748B" strokeWidth="2" />
 
-          {/* RUIXU SUNON12 12kW INVERTER (Left Side, True Scale) */}
+          {/* SELECTED INVERTER (Left Side, True Scale) */}
           <g>
-            {/* Vertical Height Callout (30.91") */}
+            {/* Vertical Height Callout */}
             <line x1="34" y1="68" x2="34" y2="334" stroke="#64748B" strokeWidth="1" />
             <line x1="30" y1="68" x2="38" y2="68" stroke="#64748B" strokeWidth="1" />
             <line x1="30" y1="334" x2="38" y2="334" stroke="#64748B" strokeWidth="1" />
@@ -163,38 +165,228 @@ export const HardwareElevationPanel: React.FC<HardwareElevationPanelProps> = ({
               transform="rotate(-90 25 201)"
               className="fill-slate-500 dark:fill-slate-400 text-[9.5px] font-mono"
             >
-              30.91&quot; (785 mm)
+              {inverter.heightCallout}
             </text>
 
-            {/* Horizontal Width Callout (19.09") */}
+            {/* Horizontal Width Callout */}
             <line x1="68" y1="48" x2="244" y2="48" stroke="#64748B" strokeWidth="1" />
             <line x1="68" y1="44" x2="68" y2="52" stroke="#64748B" strokeWidth="1" />
             <line x1="244" y1="44" x2="244" y2="52" stroke="#64748B" strokeWidth="1" />
             <text x="156" y="40" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[9.5px] font-mono">
-              19.09&quot; (485 mm) · 84.9 lbs
+              {inverter.widthCallout}
             </text>
 
-            {/* Studio Backing + Unstretched Sunon12 Render */}
+            {/* Inverter Chassis Render */}
             <g filter="url(#elev-shadow)">
-              <rect
-                x="64"
-                y="64"
-                width="184"
-                height="276"
-                rx="8"
-                fill="#FFFFFF"
-                stroke="#CBD5E1"
-                strokeWidth="1"
-              />
-              <image
-                href={coverOpen ? SUNON12_OPEN_IMG : SUNON12_CLOSED_IMG}
-                x="44"
-                y="48"
-                width="224"
-                height="308"
-                preserveAspectRatio="xMidYMid meet"
-                clipPath="url(#sunon12-clip)"
-              />
+              {inverter.hasPhotoRender ? (
+                <>
+                  <rect
+                    x="64"
+                    y="64"
+                    width="184"
+                    height="276"
+                    rx="8"
+                    fill="#FFFFFF"
+                    stroke="#CBD5E1"
+                    strokeWidth="1"
+                  />
+                  <image
+                    href={coverOpen ? SUNON12_OPEN_IMG : SUNON12_CLOSED_IMG}
+                    x="44"
+                    y="48"
+                    width="224"
+                    height="308"
+                    preserveAspectRatio="xMidYMid meet"
+                    clipPath="url(#sunon12-clip)"
+                  />
+                </>
+              ) : (
+                <g>
+                  {/* Technical Chassis Illustration for RX-12K / EG4 12kPV / EG4 12000XP */}
+                  <rect
+                    x="64"
+                    y="64"
+                    width="184"
+                    height="276"
+                    rx="10"
+                    fill={inverter.brand === 'EG4' ? '#F8FAFC' : '#F1F5F9'}
+                    stroke="#64748B"
+                    strokeWidth="1.5"
+                  />
+                  {/* Top Heatsink / Brand Header Bar */}
+                  <rect
+                    x="64"
+                    y="64"
+                    width="184"
+                    height="30"
+                    rx="10"
+                    fill={inverter.brand === 'EG4' ? '#1E293B' : '#0F172A'}
+                  />
+                  <rect
+                    x="64"
+                    y="82"
+                    width="184"
+                    height="12"
+                    fill={inverter.brand === 'EG4' ? '#1E293B' : '#0F172A'}
+                  />
+                  <rect x="64" y="92" width="184" height="3" fill={inverter.chassisAccent} />
+                  <text
+                    x="156"
+                    y="83"
+                    textAnchor="middle"
+                    className="fill-white text-[10.5px] font-mono font-bold"
+                  >
+                    {inverter.name}
+                  </text>
+
+                  {/* Enclosure & Rating Badge */}
+                  <text
+                    x="156"
+                    y="104"
+                    textAnchor="middle"
+                    className="fill-slate-500 text-[7.5px] font-mono font-semibold"
+                  >
+                    {inverter.continuousKw} kW · {inverter.maxPvVoc}V · {inverter.enclosure.split(' ')[0]}
+                  </text>
+
+                  {/* LCD Screen Bezel */}
+                  <rect
+                    x="119"
+                    y="110"
+                    width="74"
+                    height="48"
+                    rx="4"
+                    fill="#0F172A"
+                    stroke="#334155"
+                    strokeWidth="1.2"
+                  />
+                  <text x="156" y="128" textAnchor="middle" className="fill-emerald-400 text-[8px] font-mono font-bold">
+                    {inverter.bmsProtocolShort}
+                  </text>
+                  <text x="156" y="140" textAnchor="middle" className="fill-sky-300 text-[7.5px] font-mono">
+                    {inverter.mpptCount}× MPPT · 120/240V
+                  </text>
+                  <text x="156" y="151" textAnchor="middle" className="fill-amber-300 text-[7px] font-mono">
+                    {bankSpecs.recommendedChargeAmps}A CHG · 51.2V
+                  </text>
+
+                  {/* Side / Front Rotary PV Disconnect */}
+                  <circle
+                    cx={coverOpen ? 105 : 78}
+                    cy={coverOpen ? 146 : 194}
+                    r="11"
+                    fill="#DC2626"
+                    stroke="#7F1D1D"
+                    strokeWidth="1.5"
+                  />
+                  <line
+                    x1={(coverOpen ? 105 : 78) - 6}
+                    y1={coverOpen ? 146 : 194}
+                    x2={(coverOpen ? 105 : 78) + 6}
+                    y2={coverOpen ? 146 : 194}
+                    stroke="#FFFFFF"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                  />
+                  <text
+                    x={coverOpen ? 105 : 78}
+                    y={(coverOpen ? 146 : 194) + 19}
+                    textAnchor="middle"
+                    className="fill-red-700 text-[6.5px] font-mono font-bold"
+                  >
+                    PV SW
+                  </text>
+
+                  {/* Lower Wiring & Breaker Bay */}
+                  {coverOpen ? (
+                    <g>
+                      <rect
+                        x="74"
+                        y="176"
+                        width="164"
+                        height="152"
+                        rx="5"
+                        fill="#1E293B"
+                        stroke="#475569"
+                        strokeWidth="1"
+                      />
+                      {/* DC Battery Breaker & Lugs */}
+                      <rect x="82" y="186" width="46" height="36" rx="3" fill="#DC2626" />
+                      <text x="105" y="202" textAnchor="middle" className="fill-white text-[7px] font-mono font-bold">
+                        DC BRK
+                      </text>
+                      <text x="105" y="213" textAnchor="middle" className="fill-red-100 text-[6.5px] font-mono">
+                        {inverter.battBreakerLabel.split(' ')[0]}
+                      </text>
+
+                      {/* BMS CAN PCB */}
+                      <rect x="134" y="186" width="42" height="36" rx="3" fill="#15803D" />
+                      <text x="155" y="202" textAnchor="middle" className="fill-white text-[7px] font-mono font-bold">
+                        BMS/CAN
+                      </text>
+                      <text x="155" y="213" textAnchor="middle" className="fill-emerald-100 text-[6px] font-mono">
+                        P4 / P5
+                      </text>
+
+                      {/* AC Breakers */}
+                      <rect x="182" y="186" width="48" height="36" rx="3" fill="#334155" stroke="#64748B" />
+                      <text x="206" y="202" textAnchor="middle" className="fill-white text-[7px] font-mono font-bold">
+                        AC BAY
+                      </text>
+                      <text x="206" y="213" textAnchor="middle" className="fill-slate-300 text-[6px] font-mono">
+                        {inverter.gridBreakerLabel.split(' ')[0]}
+                      </text>
+
+                      {/* PV MPPT Terminals */}
+                      <rect x="82" y="232" width="148" height="28" rx="3" fill="#0F172A" stroke="#F59E0B" strokeWidth="0.9" />
+                      <text x="156" y="245" textAnchor="middle" className="fill-amber-400 text-[7px] font-mono font-bold">
+                        {inverter.mpptCount}× MPPT PV INPUTS ({inverter.maxPvVoc}V MAX)
+                      </text>
+                      <text x="156" y="255" textAnchor="middle" className="fill-slate-300 text-[6.5px] font-mono">
+                        {inverter.mpptCurrentLabel} · {inverter.mpptWindowV}
+                      </text>
+
+                      {/* Bottom Lugs: BATT+, BATT-, AC L1/L2/N/PE */}
+                      <rect x="82" y="268" width="66" height="48" rx="3" fill="#0F172A" stroke="#475569" />
+                      <circle cx="100" cy="288" r="6" fill="#DC2626" />
+                      <circle cx="130" cy="288" r="6" fill="#020617" stroke="#94A3B8" strokeWidth="1.2" />
+                      <text x="115" y="308" textAnchor="middle" className="fill-slate-300 text-[6.5px] font-mono">
+                        BATT+ / BATT−
+                      </text>
+
+                      <rect x="154" y="268" width="76" height="48" rx="3" fill="#0F172A" stroke="#475569" />
+                      <text x="192" y="286" textAnchor="middle" className="fill-sky-300 text-[6.8px] font-mono font-bold">
+                        GRID · LOAD · GEN
+                      </text>
+                      <text x="192" y="299" textAnchor="middle" className="fill-slate-300 text-[6.2px] font-mono">
+                        L1 / L2 / N / PE
+                      </text>
+                      <text x="192" y="310" textAnchor="middle" className="fill-emerald-400 text-[6px] font-mono">
+                        120V/240V Split
+                      </text>
+                    </g>
+                  ) : (
+                    <g>
+                      <rect
+                        x="76"
+                        y="178"
+                        width="160"
+                        height="148"
+                        rx="5"
+                        fill="#E2E8F0"
+                        stroke="#94A3B8"
+                        strokeWidth="1"
+                      />
+                      <text x="156" y="246" textAnchor="middle" className="fill-slate-600 text-[8.5px] font-mono font-semibold">
+                        WIRING COVER CLOSED
+                      </text>
+                      <text x="156" y="260" textAnchor="middle" className="fill-slate-500 text-[7px] font-mono">
+                        Click &ldquo;Open Cover&rdquo; to inspect bay
+                      </text>
+                    </g>
+                  )}
+                </g>
+              )}
             </g>
 
             {/* Clickable Hotspots over the Real Sunon12 Photo */}
