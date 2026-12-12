@@ -18,6 +18,7 @@ import { BmsDipConfigurator } from './components/BmsDipConfigurator';
 import { FieldEngineeringTools } from './components/FieldEngineeringTools';
 import { HardwareElevationPanel } from './components/HardwareElevationPanel';
 import { InverterSettingsMatrix } from './components/InverterSettingsMatrix';
+import { PrintableChecklistModal } from './components/PrintableChecklistModal';
 import { LayerToggles, WiringDiagramStage } from './components/WiringDiagramStage';
 import {
   calculateBankSpecs,
@@ -49,6 +50,7 @@ export default function App() {
   });
 
   const [activeStepId, setActiveStepId] = useState<StepId>('dc-bus');
+  const [isPrintOpen, setIsPrintOpen] = useState(false);
   const [layers, setLayers] = useState<LayerToggles>({
     dcPower: true,
     comms: true,
@@ -162,7 +164,12 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors">
+    <>
+    <div
+      className={`min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors ${
+        isPrintOpen ? 'print:hidden' : ''
+      }`}
+    >
       {/* Strict 3-Zone Top Navigation Bar */}
       <header className="sticky top-0 z-30 bg-white/95 dark:bg-slate-950/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
@@ -215,7 +222,7 @@ export default function App() {
           <div className="shrink-0">
             <button
               type="button"
-              onClick={() => window.print()}
+              onClick={() => setIsPrintOpen(true)}
               className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-slate-900 dark:bg-blue-600 rounded-lg hover:bg-slate-800 dark:hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" />
@@ -638,5 +645,14 @@ export default function App() {
         </div>
       </footer>
     </div>
+
+    <PrintableChecklistModal
+      isOpen={isPrintOpen}
+      onClose={() => setIsPrintOpen(false)}
+      bankSpecs={bankSpecs}
+      checkedItems={checkedItems}
+      onToggleCheckItem={toggleCheckItem}
+    />
+    </>
   );
 }

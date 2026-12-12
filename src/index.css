@@ -71,15 +71,30 @@
 }
 
 @media print {
+  @page {
+    margin: 0.5in;
+  }
   header,
   .no-print {
     display: none !important;
   }
+  html,
   body {
     background: #ffffff !important;
     color: #0f172a !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .print-modal-root {
+    position: static !important;
+    inset: auto !important;
+    overflow: visible !important;
+    height: auto !important;
+    padding: 0 !important;
+    background: #ffffff !important;
   }
   .print-break-inside-avoid {
     break-inside: avoid;
+    page-break-inside: avoid;
   }
 }

@@ -31,36 +31,37 @@ export function calculateBankSpecs(batteryCount: number): BankSpecs {
   const maxContinuousKw = +Math.min(rawContinuousKw, 12.0).toFixed(1);
 
   let recommendedBusAwg = '2/0 AWG Copper (105°C)';
-  let busFuseRating = '300A Integrated / Class-T';
+  let busFuseRating = '300A RX6075177 Busbar · 300A Inv';
   if (count >= 7) {
-    recommendedBusAwg = 'Dual 2/0 AWG or 4/0 AWG Cu';
-    busFuseRating = '600A Rack Busbar · 300A Inv';
+    recommendedBusAwg = '4/0 AWG Cu or Dual 2/0 AWG';
+    busFuseRating = '300A Factory Busbar (600A+ Ext if 2× Inv)';
   } else if (count >= 3) {
     recommendedBusAwg = '4/0 AWG Copper or Dual 1/0 AWG';
+    busFuseRating = '300A RX6075177 Busbar · 300A Inv';
   } else if (count === 1) {
     recommendedBusAwg = '2 AWG or 1/0 AWG Copper';
-    busFuseRating = '125A–150A Pack Breaker / 300A Inv';
+    busFuseRating = '125A Pack Lead · 300A Inv Breaker';
   }
 
   const heaterDrawMinW = count * 250;
   const heaterDrawMaxW = count * 480;
   const heaterDrawRange = `${heaterDrawMinW.toLocaleString()}W – ${heaterDrawMaxW.toLocaleString()}W`;
 
-  // Empty RuiXU 10-slot wheeled cabinet ~165 lbs; each RX-LFP48100H ~99.2 lbs
-  const totalWeightLbs = Math.round(165 + count * 99.2);
+  // Empty RUiXU RX6075177 10-slot wheeled cabinet ~165 lbs; each RX-LFP48100H is 103.6 lbs (47 kg)
+  const totalWeightLbs = Math.round(165 + count * 103.6);
   // Footprint: 23.6" x 29.5" = 4.83 sq ft
   const floorLoadPsf = Math.round(totalWeightLbs / 4.83);
 
   const fullPowerReady = count >= 3;
 
   let sizingNote =
-    'Optimal match: 3+ packs supply full 12 kW continuous output and 18 kVA surge without hitting module BMS discharge limits.';
+    'Optimal match: 3+ packs supply full 12 kW continuous output and 18 kVA surge without hitting module 100A BMS discharge limits.';
   if (count === 10) {
     sizingNote =
-      'Full 10-Bay RuiXU Rack (51.2 kWh): Internal vertical copper busbars handle up to 1000A; Sunon12 caps charge at 250A and supports parallel inverter expansion.';
+      'Full 10-Bay RX6075177 Cabinet (51.2 kWh): Factory 25×3 mm copper busbars are rated 300A (matching 1× Sunon12 300A breaker). Add an external 600A+ busbar if paralleling 2+ inverters.';
   } else if (count >= 7) {
     sizingNote =
-      'High-capacity rack bank: Use RuiXU vertical copper collector busbars with diagonal take-offs; Sunon12 caps combined charge current at 250A.';
+      'High-capacity RX6075177 bank: Use diagonal take-offs on the factory 300A (25×3 mm) copper busbars; Sunon12 caps combined charge at 250A.';
   } else if (count === 1) {
     sizingNote =
       'Single-pack limit: 100A max discharge caps continuous output near 5.1 kW. Add a 2nd or 3rd RX-LFP48100H for full 12 kW loads.';
@@ -121,49 +122,49 @@ export const INSTALL_STEPS: InstallStep[] = [
     estimatedTime: '45–60 min',
     toolsRequired: ['Stud Finder / Masonry Anchors', '4 ft Level', 'Torque Driver'],
     summary:
-      'Position the pre-assembled RuiXU 10-battery wheeled cabinet (23.6" W × 29.5" D × 69.9" H w/ casters) on a level floor, lock caster wheels, and mount the 84.9 lb IP20 Sunon12 vertically beside it.',
+      'Position the pre-assembled RUiXU RX6075177 10-battery wheeled cabinet (23.6" W × 29.5" D × 69.9" H w/ casters, 63.4" box) on a level floor, lock caster wheels, and mount the 84.9 lb IP20 Sunon12 vertically beside it.',
     keySpecs: [
-      { label: '10-Bay Cabinet (w/ Wheels)', value: '23.6 × 29.5 × 69.9 in' },
+      { label: 'RX6075177 Cabinet', value: '23.6 × 29.5 × 69.9 in (w/ Casters)' },
       { label: 'Sunon12 Inverter', value: '30.91 × 19.09 × 6.33 in (84.9 lbs)' },
-      { label: 'Top / Bottom Clearance', value: '≥ 12 in (300 mm)' },
-      { label: 'Side Maintenance Access', value: '≥ 18 in (Busbar Panel)' },
+      { label: 'RX-LFP48100H (3U)', value: '19.0 × 18.1 × 5.2 in (103.6 lbs)' },
+      { label: 'Side Panel Clearance', value: '≥ 18 in (Busbar Access)' },
     ],
     checklist: [
       {
         id: 'mnt-1',
-        text: 'Verify dry, indoor IP20 utility space; roll the pre-assembled RuiXU 10-slot cabinet into place and engage all caster wheel locks.',
+        text: 'Verify dry, indoor IP20 utility space; roll the pre-assembled RUiXU RX6075177 10-slot cabinet into place and engage all caster wheel locks.',
         critical: true,
       },
       {
         id: 'mnt-2',
-        text: 'Anchor Sunon12 French-cleat bracket into 2× structural studs or masonry anchors rated ≥ 250 lbs next to cabinet.',
+        text: 'Anchor Sunon12 wall-mount bracket into 2× structural studs or masonry anchors rated ≥ 250 lbs next to cabinet.',
       },
       {
         id: 'mnt-3',
-        text: 'Slide RX-LFP48100H packs into the 10 pre-fitted rack rails using supplied cage nuts/screws, placing Master Pack #1 at the top.',
+        text: 'Slide 3U RX-LFP48100H packs (103.6 lbs ea) into the 10 pre-fitted rack rails using supplied cage nuts/screws, placing Master Pack #1 at the top.',
       },
       {
         id: 'mnt-4',
-        text: 'Leave side maintenance panel clearance (≥ 18 in) to access internal busbars and maintain ≥ 12 in above/below Sunon12 vents.',
+        text: 'Leave side maintenance panel clearance (≥ 18 in) to access internal 25×3 mm busbars and maintain ≥ 12 in above/below Sunon12 vents.',
       },
     ],
     safetyWarning:
-      'Fully populated with 10× RX-LFP48100H modules, the wheeled cabinet weighs over 1,150 lbs (~240 lbs/sq ft)—verify floor load capacity and lock casters before wiring.',
+      'Fully populated with 10× RX-LFP48100H modules (103.6 lbs each), the RX6075177 wheeled cabinet weighs ~1,201 lbs (~249 lbs/sq ft)—verify floor load capacity and lock casters before wiring.',
   },
   {
     id: 'dc-bus',
     number: '02',
-    title: 'Grounding & Pre-Assembled Cabinet Busbars',
+    title: 'Grounding & RX6075177 Copper Busbars',
     shortTitle: 'DC Bus & Ground',
     estimatedTime: '45–75 min',
     toolsRequired: ['Insulated 13mm Socket', 'Torque Wrench (10–12 Nm)', 'Digital Multimeter'],
     summary:
-      'Connect each RX-LFP48100H module’s orange/red (+) and black (−) quick-connect leads to the cabinet’s pre-installed vertical copper busbars, then run main DC cables from top (+) and bottom (−) take-offs to Sunon12.',
+      'Connect each RX-LFP48100H module’s red (+) and black (−) quick-lock leads to the RX6075177 cabinet’s pre-installed vertical 25×3 mm copper busbars (300A rated), then run main DC cables from top (+) and bottom (−) take-offs to Sunon12.',
     keySpecs: [
-      { label: 'System Voltage', value: '51.2V Nominal (40–60V)' },
+      { label: 'Factory Busbars', value: '25×3 mm Copper (300A Rated)' },
       { label: 'Inverter DC Breaker', value: '300A Bonded Internal' },
-      { label: 'Terminal Torque', value: '10–12 Nm (M8 Lug)' },
-      { label: 'Cabinet Busbar Covers', value: 'Pre-Installed Protective Shields' },
+      { label: 'Terminal Torque', value: '10–12 Nm (M8 Studs)' },
+      { label: 'Busbar Protection', value: 'Clear Polycarbonate Shields' },
     ],
     checklist: [
       {

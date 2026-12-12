@@ -24,11 +24,14 @@ type FlowScenario = 'loto' | 'solar-charge' | 'offgrid-load' | 'cold-preheat';
 type FocusView = 'full' | 'inverter' | 'dc-bus' | 'battery-stack';
 
 const VIEWBOX_MAP: Record<FocusView, string> = {
-  full: '0 0 980 560',
-  inverter: '20 15 410 345',
-  'dc-bus': '320 25 360 515',
-  'battery-stack': '455 20 515 520',
+  full: '0 0 1040 800',
+  inverter: '16 12 450 530',
+  'dc-bus': '340 20 380 760',
+  'battery-stack': '510 12 520 785',
 };
+
+const SUNON12_OPEN_IMG = '/src/assets/images/sunon12_front_open_bay_1797093030532.jpg';
+const RUIXU_PACK_IMG = '/src/assets/images/rx_lfp48100h_front_panel.png';
 
 interface InspectableWire {
   id: string;
@@ -68,27 +71,27 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
       protection: bankSpecs.busFuseRating,
       torqueOrPinout: '10–12 Nm (M8 Copper Lugs)',
       safetyNote:
-        'Use diagonal take-off (+ from Pack #1 top, − from bottom pack) on shared busbars so every module shares current equally.',
+        'Use diagonal take-off (+ from Pack #1 top of left busbar, − from bottom pack on right busbar) so every module shares current equally.',
     },
     'dc-pack-leads': {
       id: 'dc-pack-leads',
-      label: 'Battery-to-Busbar Jumpers',
+      label: 'RX6075177 Busbar Jumpers (25×3 mm Cu)',
       layer: 'dcPower',
       conductor: bankSpecs.perModuleLeadAwg,
-      protection: '125A Internal Pack DC Breaker',
-      torqueOrPinout: '10 Nm · Identical Lengths',
+      protection: '300A Factory Copper Busbar · 125A Lead',
+      torqueOrPinout: '10 Nm M8 Studs · Identical Lengths',
       safetyNote:
-        'Keep all positive leads identical in length and all negative leads identical in length; never daisy-chain high-amp lugs directly battery-to-battery.',
+        'Land equal-length red (+) quick-lock cables to the left copper busbar and equal-length black (−) cables to the right copper busbar; reinstall clear polycarbonate shields.',
     },
     'bms-can-link': {
       id: 'bms-can-link',
-      label: 'Closed-Loop CAN Cable (Master → Sunon12)',
+      label: 'Closed-Loop CAN Cable (Master C-UP → Sunon12)',
       layer: 'comms',
       conductor: 'Shielded CAT5e / CAT6 (RJ45)',
       protection: 'Auto 120Ω CAN Termination',
       torqueOrPinout: 'Sunon12 Pin 4 (CAN-H) / Pin 5 (CAN-L)',
       safetyNote:
-        'Always verify pin mapping against the Master RX-LFP48100H CAN port before power-up; wrong pinout triggers Error 49.',
+        'Plug into Master Pack #1 C-UP (top RJ45) and Sunon12 green comms PCB CAN jack. Verify Pins 4/5 mapping before boot to prevent Error 49.',
     },
     'bms-daisy-chain': {
       id: 'bms-daisy-chain',
@@ -98,7 +101,7 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
       protection: 'Master ADD 5-6-7 = 0-1-0 · Slaves OFF',
       torqueOrPinout: 'Master C-DOWN → Slave C-UP (#2–#10)',
       safetyNote:
-        'Power down the entire rack before changing red ADD DIP switches. Boot Slave packs first, then Master pack.',
+        'Power down the entire RX6075177 rack before changing red ADD DIP switches. Boot Slave packs (#2–#10) first, then Master Pack #1.',
     },
     'pv-strings': {
       id: 'pv-strings',
@@ -108,7 +111,7 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
       protection: '600V 40A DC Isolator + Type 2 SPD',
       torqueOrPinout: '90–450V MPPT · 500V Max Voc · 32A/MPPT',
       safetyNote:
-        'Verify winter cold-adjusted string Voc stays strictly below 500 Vdc. Never ground PV+ or PV− conductors.',
+        'Land PV1 on the orange terminal block and PV2 on the green terminal block inside Sunon12. Confirm winter cold Voc stays strictly < 500 Vdc.',
     },
     'ac-grid-load': {
       id: 'ac-grid-load',
@@ -128,7 +131,7 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
       protection: '60A Integrated GEN / Smart Breaker',
       torqueOrPinout: 'GEN Port (120V/240V) · 2-Wire Auto Start',
       safetyNote:
-        'Never connect a generator to the LOAD output terminals. Use the dedicated GEN input block exclusively.',
+        'Never connect a generator to the LOAD output terminals. Wire backup generators exclusively to the dedicated 60A GEN block.',
     },
     'pe-ground': {
       id: 'pe-ground',
@@ -136,18 +139,36 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
       layer: 'acGround',
       conductor: '6 AWG Bare or Green Copper',
       protection: 'Continuous Bond to Main EGC Bus',
-      torqueOrPinout: 'Chassis Ground Stud + Rack Ground',
+      torqueOrPinout: 'Sunon12 PE Lug + Cabinet & Pack Grounds',
       safetyNote:
-        'Bond Sunon12 chassis, PV racking, DC isolator housing, and battery rack frame to the single-point building ground.',
+        'Bond Sunon12 Ground PE lug, PV racking, DC isolator housing, RX6075177 steel cabinet, and each battery earth screw to the building EGC.',
     },
   };
 
   const activeWire = inspectables[selectedWireId] || inspectables['dc-bus-main'];
   const visiblePacks = bankSpecs.batteryCount;
-  const compactMode = visiblePacks > 4;
-  const packHeight = compactMode ? 36 : 82;
-  const packStep = compactMode ? 43 : 96;
-  const startPackY = compactMode ? 76 : 82;
+
+  // Fixed true-aspect 10-slot RX6075177 geometry!
+  // Natural rx_lfp48100h_front_panel.png is 1262 x 360 (exact 3.5056:1 ratio).
+  // 238 / 68 = 3.500 -> ZERO stretching at any bank count (1..10 packs)!
+  const packX = 648;
+  const packW = 238;
+  const packHeight = 68;
+  const packStep = 69.5;
+  const startPackY = 66;
+
+  // Exact terminal positions on the real unstretched RX-LFP48100H faceplate photo
+  const posSocketX = packX + Math.round(packW * 0.145);
+  const rj45PortX = packX + Math.round(packW * 0.583);
+  const negSocketX = packX + Math.round(packW * 0.855);
+
+  // Left (+) and Right (−) 25×3 mm Copper Vertical Busbars hugging the RX6075177 cabinet
+  const posBusX = 562;
+  const negBusX = 946;
+
+  const firstPosY = startPackY + Math.round(packHeight * 0.45);
+  const lastPackIdx = visiblePacks - 1;
+  const lastNegY = startPackY + lastPackIdx * packStep + Math.round(packHeight * 0.52);
 
   const isLayerEmphasized = (layer: keyof LayerToggles) => {
     if (!layers[layer]) return false;
@@ -159,10 +180,10 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
     return true;
   };
 
-  const dcOpacity = !layers.dcPower ? 0.08 : isLayerEmphasized('dcPower') ? 1 : 0.28;
-  const commsOpacity = !layers.comms ? 0.08 : isLayerEmphasized('comms') ? 1 : 0.28;
-  const pvOpacity = !layers.solarPv ? 0.08 : isLayerEmphasized('solarPv') ? 1 : 0.28;
-  const acOpacity = !layers.acGround ? 0.08 : isLayerEmphasized('acGround') ? 1 : 0.28;
+  const dcOpacity = !layers.dcPower ? 0.08 : isLayerEmphasized('dcPower') ? 1 : 0.25;
+  const commsOpacity = !layers.comms ? 0.08 : isLayerEmphasized('comms') ? 1 : 0.25;
+  const pvOpacity = !layers.solarPv ? 0.08 : isLayerEmphasized('solarPv') ? 1 : 0.25;
+  const acOpacity = !layers.acGround ? 0.08 : isLayerEmphasized('acGround') ? 1 : 0.25;
 
   const simChargeKw = +((bankSpecs.recommendedChargeAmps * 53.2) / 1000).toFixed(1);
   const simDischargeAmps = Math.round((bankSpecs.maxContinuousKw * 1000) / 51.2);
@@ -170,26 +191,26 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
   const lcdLines =
     scenario === 'solar-charge'
       ? [
-          { text: `PV IN: ${simChargeKw} kW (MPPT)`, color: 'fill-amber-300' },
-          { text: `BATT: +${bankSpecs.recommendedChargeAmps}A (CHG)`, color: 'fill-emerald-400' },
-          { text: `BMS: PYL OK · 78% SOC`, color: 'fill-sky-300' },
+          { text: `PV: ${simChargeKw}kW`, color: 'fill-amber-300' },
+          { text: `CHG:+${bankSpecs.recommendedChargeAmps}A`, color: 'fill-emerald-400' },
+          { text: `PYL 78%`, color: 'fill-sky-300' },
         ]
       : scenario === 'offgrid-load'
       ? [
-          { text: `LOAD: ${bankSpecs.maxContinuousKw} kW 240V`, color: 'fill-emerald-400' },
-          { text: `BATT: -${simDischargeAmps}A (DISCHG)`, color: 'fill-rose-400' },
-          { text: `BMS: PYL OK · 51.2V`, color: 'fill-sky-300' },
+          { text: `AC:${bankSpecs.maxContinuousKw}kW`, color: 'fill-emerald-400' },
+          { text: `DC:-${simDischargeAmps}A`, color: 'fill-rose-400' },
+          { text: `51.2V OK`, color: 'fill-sky-300' },
         ]
       : scenario === 'cold-preheat'
       ? [
-          { text: `CELL TEMP: -12°C (-H ON)`, color: 'fill-amber-300' },
-          { text: `HEATER: ${bankSpecs.heaterDrawMinW}W DRAW`, color: 'fill-rose-400' },
-          { text: `CELL CHG: 0A (WARMING)`, color: 'fill-sky-300' },
+          { text: `-12°C -H`, color: 'fill-amber-300' },
+          { text: `HT:${bankSpecs.heaterDrawMinW}W`, color: 'fill-rose-400' },
+          { text: `CHG: 0A`, color: 'fill-sky-300' },
         ]
       : [
-          { text: 'TYPE: Li-BMS (PYL)', color: 'fill-emerald-400' },
-          { text: `CHG MAX: ${bankSpecs.recommendedChargeAmps}A`, color: 'fill-slate-200' },
-          { text: `BUS: 51.2V · ${bankSpecs.nominalKwh}kWh`, color: 'fill-sky-300' },
+          { text: 'Li-BMS PYL', color: 'fill-emerald-400' },
+          { text: `MAX ${bankSpecs.recommendedChargeAmps}A`, color: 'fill-slate-200' },
+          { text: `${bankSpecs.nominalKwh}kWh`, color: 'fill-sky-300' },
         ];
 
   return (
@@ -269,7 +290,6 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
 
       {/* Row 2: Live Operating Flow Simulator & Viewport Focus Zoom */}
       <div className="px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-wrap items-center justify-between gap-3">
-        {/* Scenario Simulator */}
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400 mr-1 whitespace-nowrap">
             Flow Mode:
@@ -326,7 +346,7 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
         </div>
       </div>
 
-      {/* Interactive SVG Schematic Canvas */}
+      {/* Photorealistic Interactive Wiring Schematic Canvas */}
       <div className="relative blueprint-grid bg-slate-50/40 dark:bg-slate-950/70 p-3 sm:p-5 overflow-x-auto">
         {scenario !== 'loto' && (
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-600 dark:text-slate-300">
@@ -337,25 +357,43 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
                 <Zap className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
               )}
               {scenario === 'solar-charge' &&
-                `Simulated Solar Charge: ${simChargeKw} kW PV → +${bankSpecs.recommendedChargeAmps}A into ${bankSpecs.batteryCount}× packs`}
+                `Simulated Solar Charge: ${simChargeKw} kW PV → +${bankSpecs.recommendedChargeAmps}A into ${bankSpecs.batteryCount}× RX-LFP48100H`}
               {scenario === 'offgrid-load' &&
                 `Simulated Off-Grid Output: ${bankSpecs.maxContinuousKw} kW 240V AC ← ${simDischargeAmps}A diagonal DC take-off`}
               {scenario === 'cold-preheat' &&
-                `Simulated Freezing Lockout (-12°C): ${bankSpecs.heaterDrawRange} diverted to internal -H thermal pads`}
+                `Simulated Freezing Lockout (-12°C): ${bankSpecs.heaterDrawRange} routed to internal -H thermal pads`}
             </span>
             <span className="text-[11px] text-slate-500 dark:text-slate-400">
-              Animated arrows indicate active current/signal direction
+              Animated paths show active current/signal flow
             </span>
           </div>
         )}
 
         <svg
           viewBox={VIEWBOX_MAP[focusView]}
-          className="w-full min-w-[680px] h-auto select-none cursor-crosshair"
+          className="w-full min-w-[740px] h-auto select-none cursor-crosshair"
           role="img"
-          aria-label="Interactive wiring schematic for RuiXU Sunon12 inverter and RX-LFP48100H batteries"
+          aria-label="Photorealistic true-aspect interactive wiring schematic for the RUiXU Sunon12 12kW inverter and RX6075177 10-battery cabinet with RX-LFP48100H packs"
         >
           <defs>
+            <linearGradient id="sch-copper" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#9A3412" />
+              <stop offset="35%" stopColor="#EA580C" />
+              <stop offset="65%" stopColor="#F59E0B" />
+              <stop offset="100%" stopColor="#92400E" />
+            </linearGradient>
+            <linearGradient id="sch-steel" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#CBD5E1" />
+              <stop offset="10%" stopColor="#F1F5F9" />
+              <stop offset="90%" stopColor="#E2E8F0" />
+              <stop offset="100%" stopColor="#94A3B8" />
+            </linearGradient>
+            <filter id="sch-shadow" x="-10%" y="-10%" width="125%" height="125%">
+              <feDropShadow dx="0" dy="3" stdDeviation="3.5" floodColor="#0F172A" floodOpacity="0.18" />
+            </filter>
+            <clipPath id="sch-sunon12-clip">
+              <rect x="64" y="48" width="290" height="432" rx="10" />
+            </clipPath>
             <marker
               id="arrow-blue"
               viewBox="0 0 10 10"
@@ -381,102 +419,157 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
           </defs>
 
           {/* Mounting Clearance Envelope (Highlighted in Step 1) */}
-          <g opacity={activeStep === 'mounting' ? 1 : 0.35}>
+          <g opacity={activeStep === 'mounting' ? 1 : 0.3}>
             <rect
               x="44"
-              y="32"
-              width="342"
-              height="310"
-              rx="10"
+              y="30"
+              width="330"
+              height="468"
+              rx="12"
               fill="none"
               stroke={activeStep === 'mounting' ? '#2563EB' : '#94A3B8'}
               strokeWidth={activeStep === 'mounting' ? '2' : '1'}
               strokeDasharray="6 4"
             />
             <text
-              x="215"
-              y="24"
+              x="209"
+              y="21"
               textAnchor="middle"
-              className="fill-slate-500 dark:fill-slate-400 text-[11px] font-mono"
+              className="fill-slate-500 dark:fill-slate-400 text-[10px] font-mono"
             >
-              CLEARANCE ENVELOPE: ≥ 12 IN TOP/BOT · ≥ 8 IN SIDES
+              CLEARANCE: ≥ 12 IN TOP/BOT · ≥ 8 IN SIDES · 84.9 LBS
             </text>
           </g>
 
-          {/* SOLAR PV ARRAY + ISOLATOR (Bottom Left) */}
+          {/* REAL RUIXU SUNON12 12kW INVERTER (Unstretched Open Wiring Bay Photo) */}
+          <g filter="url(#sch-shadow)">
+            <rect
+              x="64"
+              y="48"
+              width="290"
+              height="432"
+              rx="10"
+              fill="#FFFFFF"
+              stroke="#94A3B8"
+              strokeWidth="1.2"
+            />
+            <image
+              href={SUNON12_OPEN_IMG}
+              x="32"
+              y="22"
+              width="354"
+              height="484"
+              preserveAspectRatio="xMidYMid meet"
+              clipPath="url(#sch-sunon12-clip)"
+            />
+
+            {/* Live Dynamic LCD Screen Readout Over Sunon12 Black Bezel */}
+            <rect
+              x="166"
+              y="122"
+              width="88"
+              height="46"
+              rx="3"
+              fill="#090F1A"
+              stroke="#334155"
+              strokeWidth="1"
+            />
+            {lcdLines.map((line, i) => (
+              <text
+                key={i}
+                x="172"
+                y={136 + i * 13}
+                className={`${line.color} text-[9.5px] font-mono font-semibold`}
+              >
+                {line.text}
+              </text>
+            ))}
+
+            {/* Top Label Bar */}
+            <rect x="64" y="48" width="290" height="20" rx="10" fill="rgba(15, 23, 42, 0.88)" />
+            <rect x="64" y="58" width="290" height="10" fill="rgba(15, 23, 42, 0.88)" />
+            <text x="76" y="61.5" className="fill-white text-[10px] font-mono font-bold">
+              RUiXU SUNON12 (12 kW · UL1741)
+            </text>
+            <text x="344" y="61.5" textAnchor="end" className="fill-sky-300 text-[9px] font-mono">
+              OPEN BAY
+            </text>
+          </g>
+
+          {/* SOLAR PV ARRAY + 600V ISOLATOR (Bottom Left) */}
           <g
             opacity={pvOpacity}
             className="transition-opacity duration-200 cursor-pointer"
             onClick={() => setSelectedWireId('pv-strings')}
           >
             <rect
-              x="58"
-              y="404"
-              width="146"
-              height="112"
+              x="28"
+              y="584"
+              width="174"
+              height="122"
               rx="8"
               className="fill-white dark:fill-slate-900"
               stroke={selectedWireId === 'pv-strings' ? '#D97706' : '#94A3B8'}
               strokeWidth={selectedWireId === 'pv-strings' ? '2.5' : '1.5'}
             />
-            <text x="72" y="426" className="fill-slate-900 dark:fill-slate-100 text-[12px] font-semibold">
-              Solar PV Arrays
+            <text x="42" y="606" className="fill-slate-900 dark:fill-slate-100 text-[12px] font-semibold">
+              Dual-MPPT Solar PV
             </text>
-            <text x="72" y="443" className="fill-slate-500 dark:fill-slate-400 text-[10px] font-mono">
-              MPPT1 + MPPT2 (24 kW)
+            <text x="42" y="622" className="fill-slate-500 dark:fill-slate-400 text-[10px] font-mono">
+              PV1 (Orange) · PV2 (Green)
             </text>
-            <rect x="72" y="454" width="118" height="22" rx="4" fill="#FEF3C7" stroke="#F59E0B" />
-            <text x="131" y="469" textAnchor="middle" className="fill-amber-900 text-[10px] font-mono font-semibold">
+            <rect x="42" y="633" width="146" height="22" rx="4" fill="#FEF3C7" stroke="#F59E0B" />
+            <text x="115" y="647.5" textAnchor="middle" className="fill-amber-900 text-[10px] font-mono font-semibold">
               90–450V · &lt;500V Voc
             </text>
-            <text x="72" y="497" className="fill-slate-600 dark:fill-slate-400 text-[10px] font-mono">
+            <text x="42" y="675" className="fill-slate-600 dark:fill-slate-400 text-[10px] font-mono">
               600V 40A DC Isolator
             </text>
-            <text x="72" y="510" className="fill-slate-600 dark:fill-slate-400 text-[10px] font-mono">
-              + Type 2 DC SPD
+            <text x="42" y="691" className="fill-slate-600 dark:fill-slate-400 text-[10px] font-mono">
+              + Type 2 DC SPD · 32A/MPPT
             </text>
 
-            {/* PV Conductors to Inverter */}
+            {/* PV1 & PV2 Conductors rising into real Sunon12 bottom knockouts */}
             <path
-              d="M 131 404 L 131 312 L 154 312 L 154 274"
+              d="M 112 584 L 112 536 L 176 536 L 176 480"
               fill="none"
               stroke="#D97706"
-              strokeWidth="3.5"
+              strokeWidth="3.8"
               markerEnd="url(#arrow-amber)"
             />
             {(scenario === 'solar-charge' || scenario === 'cold-preheat') && (
               <path
-                d="M 131 404 L 131 312 L 154 312 L 154 274"
+                d="M 112 584 L 112 536 L 176 536 L 176 480"
                 fill="none"
                 stroke="#FDE68A"
-                strokeWidth="2.5"
+                strokeWidth="2.2"
                 className="animate-flow"
               />
             )}
             <path
-              d="M 164 404 L 164 328 L 188 328 L 188 274"
+              d="M 146 584 L 146 548 L 196 548 L 196 480"
               fill="none"
-              stroke="#B45309"
-              strokeWidth="3"
+              stroke="#15803D"
+              strokeWidth="3.2"
               strokeDasharray="6 3"
             />
-            <rect x="64" y="340" width="96" height="20" rx="4" fill="#FFFBEB" stroke="#F59E0B" />
-            <text x="112" y="354" textAnchor="middle" className="fill-amber-900 text-[10px] font-mono font-medium">
-              10 AWG PV1/PV2
+            <rect x="34" y="525" width="90" height="20" rx="4" fill="#FFFBEB" stroke="#F59E0B" />
+            <text x="79" y="538.5" textAnchor="middle" className="fill-amber-900 text-[9px] font-mono font-semibold">
+              10 AWG PV1/2
             </text>
           </g>
 
-          {/* AC SPLIT-PHASE PANEL + GEN + SMART LOAD (Bottom Center-Left) */}
+          {/* AC SPLIT-PHASE SERVICE / LOAD / GEN PANELS (Bottom Center-Left) */}
           <g
             opacity={acOpacity}
             className="transition-opacity duration-200 cursor-pointer"
             onClick={() => setSelectedWireId('ac-grid-load')}
           >
             <rect
-              x="230"
-              y="404"
-              width="195"
-              height="112"
+              x="220"
+              y="584"
+              width="230"
+              height="122"
               rx="8"
               className="fill-white dark:fill-slate-900"
               stroke={
@@ -490,21 +583,21 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
                   : '1.5'
               }
             />
-            <text x="244" y="426" className="fill-slate-900 dark:fill-slate-100 text-[12px] font-semibold">
-              120/240V AC Panels
+            <text x="234" y="606" className="fill-slate-900 dark:fill-slate-100 text-[12px] font-semibold">
+              120/240V Split-Phase AC Panels
             </text>
-            <text x="244" y="443" className="fill-slate-500 dark:fill-slate-400 text-[10px] font-mono">
-              Grid (63A) · Load · Gen (60A)
+            <text x="234" y="622" className="fill-slate-500 dark:fill-slate-400 text-[10px] font-mono">
+              Grid (63A) · Main Load (125A)
             </text>
 
-            <rect x="244" y="454" width="80" height="24" rx="4" className="fill-slate-100 dark:fill-slate-800 stroke-slate-300 dark:stroke-slate-600" />
-            <text x="284" y="470" textAnchor="middle" className="fill-slate-800 dark:fill-slate-200 text-[10px] font-mono">
+            <rect x="234" y="633" width="94" height="24" rx="4" className="fill-slate-100 dark:fill-slate-800 stroke-slate-300 dark:stroke-slate-600" />
+            <text x="281" y="649" textAnchor="middle" className="fill-slate-800 dark:fill-slate-200 text-[10px] font-mono">
               GRID / LOAD
             </text>
             <rect
-              x="332"
-              y="454"
-              width="80"
+              x="336"
+              y="633"
+              width="100"
               height="24"
               rx="4"
               fill="#ECFDF5"
@@ -514,34 +607,34 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
                 setSelectedWireId('ac-gen-smart');
               }}
             />
-            <text x="372" y="470" textAnchor="middle" className="fill-emerald-900 text-[10px] font-mono">
-              GEN / SMART
+            <text x="386" y="649" textAnchor="middle" className="fill-emerald-900 text-[10px] font-mono">
+              GEN / SMART 60A
             </text>
 
-            <text x="244" y="497" className="fill-slate-600 dark:fill-slate-400 text-[10px] font-mono">
-              6 AWG Cu (L1/L2/N)
+            <text x="234" y="676" className="fill-slate-600 dark:fill-slate-400 text-[10px] font-mono">
+              6 AWG Cu (L1/L2/N/PE)
             </text>
-            <text x="244" y="510" className="fill-emerald-700 dark:fill-emerald-400 text-[10px] font-mono">
-              Single N-G Bond at Service
+            <text x="234" y="692" className="fill-emerald-700 dark:fill-emerald-400 text-[10px] font-mono">
+              Single N-G Bond at Main Service
             </text>
 
-            {/* AC L1 / L2 / N Conductors */}
-            <path d="M 275 404 L 275 274" fill="none" stroke="#B91C1C" strokeWidth="3" />
-            <path d="M 287 404 L 287 274" fill="none" stroke="#1D4ED8" strokeWidth="3" />
-            <path d="M 299 404 L 299 274" fill="none" stroke="#64748B" strokeWidth="2.5" />
+            {/* AC Conductors exiting real Sunon12 bottom terminal strip */}
+            <path d="M 244 480 L 244 584" fill="none" stroke="#B91C1C" strokeWidth="3.2" />
+            <path d="M 258 480 L 258 584" fill="none" stroke="#1D4ED8" strokeWidth="3.2" />
+            <path d="M 272 480 L 272 584" fill="none" stroke="#64748B" strokeWidth="2.8" />
             {scenario === 'offgrid-load' && (
               <>
-                <path d="M 275 274 L 275 404" fill="none" stroke="#FCA5A5" strokeWidth="2" className="animate-flow" />
-                <path d="M 287 274 L 287 404" fill="none" stroke="#93C5FD" strokeWidth="2" className="animate-flow" />
+                <path d="M 244 480 L 244 584" fill="none" stroke="#FCA5A5" strokeWidth="1.8" className="animate-flow" />
+                <path d="M 258 480 L 258 584" fill="none" stroke="#93C5FD" strokeWidth="1.8" className="animate-flow" />
               </>
             )}
 
-            {/* Gen / Smart Load line */}
+            {/* Dedicated GEN / SMART 60A Conduit */}
             <path
-              d="M 340 404 L 340 274"
+              d="M 294 480 L 294 544 L 386 544 L 386 584"
               fill="none"
               stroke="#0F766E"
-              strokeWidth="2.5"
+              strokeWidth="2.8"
               strokeDasharray="5 3"
               onClick={(e) => {
                 e.stopPropagation();
@@ -549,12 +642,12 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
               }}
             />
 
-            {/* PE Equipment Grounding Conductor */}
+            {/* Continuous 6 AWG Green Equipment Ground (PE) from Sunon12 Ground PE to RX6075177 Cabinet */}
             <path
-              d="M 225 274 L 225 384 L 460 384 L 460 538 L 628 538"
+              d="M 322 480 L 322 528 L 468 528 L 468 748 L 622 748"
               fill="none"
               stroke="#059669"
-              strokeWidth="2.5"
+              strokeWidth="3"
               strokeDasharray="8 3"
               onClick={(e) => {
                 e.stopPropagation();
@@ -562,9 +655,9 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
               }}
             />
             <rect
-              x="472"
-              y="526"
-              width="140"
+              x="474"
+              y="737"
+              width="136"
               height="20"
               rx="4"
               fill="#ECFDF5"
@@ -574,363 +667,205 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
                 setSelectedWireId('pe-ground');
               }}
             />
-            <text x="542" y="540" textAnchor="middle" className="fill-emerald-900 text-[10px] font-mono font-medium">
+            <text x="542" y="750.5" textAnchor="middle" className="fill-emerald-900 text-[9.5px] font-mono font-semibold">
               PE GROUND: 6 AWG Cu
             </text>
           </g>
 
-          {/* SUNON12 INVERTER CHASSIS (Top Left-Center) */}
+          {/* RUIXU RX6075177 10-SLOT STEEL CABINET & UNSTRETCHED REAL RX-LFP48100H PHOTOS */}
           <g>
-            {/* External Left-Side Rotary DC PV Isolator Switch */}
-            <rect x="48" y="138" width="20" height="44" rx="4" fill="#1E293B" />
-            <circle cx="58" cy="160" r="6.5" fill={scenario === 'solar-charge' || scenario === 'cold-preheat' ? '#16A34A' : '#DC2626'} />
-            <text x="44" y="132" textAnchor="end" className="fill-red-600 dark:fill-red-400 text-[9px] font-mono font-bold">
-              PV SW
-            </text>
-
-            <rect
-              x="68"
-              y="52"
-              width="294"
-              height="222"
-              rx="12"
-              className="fill-white dark:fill-slate-900 stroke-slate-900 dark:stroke-slate-500"
-              strokeWidth="2"
-            />
-            <rect x="69" y="53" width="292" height="35" rx="11" className="fill-slate-100 dark:fill-slate-800" />
-            <rect x="69" y="76" width="292" height="12" className="fill-slate-100 dark:fill-slate-800" />
-            <line x1="68" y1="88" x2="362" y2="88" className="stroke-slate-300 dark:stroke-slate-700" strokeWidth="1" />
-            <text x="84" y="75" className="fill-slate-900 dark:fill-slate-100 text-[13px] font-bold">
-              RuiXU Sunon12 (UL1741)
-            </text>
-            <text x="346" y="75" textAnchor="end" className="fill-slate-600 dark:fill-slate-400 text-[11px] font-mono">
-              12 kW · IP20
-            </text>
-
-            {/* LCD Touchscreen Display */}
-            <rect x="86" y="102" width="126" height="72" rx="6" fill="#0F172A" stroke="#334155" strokeWidth="1" />
-            {lcdLines.map((line, i) => (
-              <text key={i} x="95" y={121 + i * 17} className={`${line.color} text-[9.5px] font-mono`}>
-                {line.text}
-              </text>
-            ))}
-
-            {/* Internal 5-Breaker Compartment */}
-            <rect x="220" y="102" width="116" height="72" rx="6" className="fill-slate-50 dark:fill-slate-800/90 stroke-slate-300 dark:stroke-slate-700" />
-            <text x="228" y="117" className="fill-slate-700 dark:fill-slate-300 text-[9px] font-mono font-semibold">
-              INTERNAL BREAKERS
-            </text>
-            <text x="228" y="132" className="fill-red-700 dark:fill-red-400 text-[9px] font-mono">
-              BATT: 300A · GRID: 63A
-            </text>
-            <text x="228" y="146" className="fill-slate-800 dark:fill-slate-200 text-[9px] font-mono">
-              LOAD: 125A (120/240V)
-            </text>
-            <text x="228" y="160" className="fill-teal-800 dark:fill-teal-400 text-[9px] font-mono">
-              SMART: 60A · GEN: 60A
-            </text>
-
-            {/* Bottom Wiring Terminal Strip on Inverter */}
-            <rect x="84" y="232" width="262" height="32" rx="4" className="fill-slate-100 dark:fill-slate-800 stroke-slate-300 dark:stroke-slate-700" />
-            <text x="170" y="252" textAnchor="middle" className="fill-amber-800 dark:fill-amber-400 text-[10px] font-mono font-semibold">
-              PV1 / PV2
-            </text>
-            <text x="225" y="252" textAnchor="middle" className="fill-emerald-800 dark:fill-emerald-400 text-[10px] font-mono font-semibold">
-              PE
-            </text>
-            <text x="287" y="252" textAnchor="middle" className="fill-slate-800 dark:fill-slate-200 text-[10px] font-mono font-semibold">
-              GRID / LOAD
-            </text>
-            <text x="334" y="252" textAnchor="middle" className="fill-teal-800 dark:fill-teal-400 text-[10px] font-mono font-semibold">
-              GEN
-            </text>
-
-            {/* Side DC Battery Lugs & RJ45 BMS Port */}
-            <rect x="342" y="190" width="20" height="18" rx="3" fill="#DC2626" />
-            <text x="335" y="203" textAnchor="end" className="fill-red-700 dark:fill-red-400 text-[10px] font-mono font-bold">
-              BATT+
-            </text>
-            <rect x="342" y="214" width="20" height="18" rx="3" fill="#1E293B" />
-            <text x="335" y="227" textAnchor="end" className="fill-slate-800 dark:fill-slate-200 text-[10px] font-mono font-bold">
-              BATT−
-            </text>
-            <rect x="342" y="148" width="20" height="20" rx="3" fill="#2563EB" />
-            <text x="335" y="162" textAnchor="end" className="fill-blue-700 dark:fill-blue-400 text-[10px] font-mono font-bold">
-              BMS CAN
-            </text>
-          </g>
-
-          {/* 48V DC BUSBARS (Center Column) */}
-          <g
-            opacity={dcOpacity}
-            className="transition-opacity duration-200 cursor-pointer"
-            onClick={() => setSelectedWireId('dc-bus-main')}
-          >
-            <rect
-              x="472"
-              y="88"
-              width="24"
-              height="416"
-              rx="5"
-              fill="#FEE2E2"
-              stroke="#DC2626"
-              strokeWidth={selectedWireId === 'dc-bus-main' ? '2.5' : '1.5'}
-            />
-            <text x="484" y="80" textAnchor="middle" className="fill-red-700 dark:fill-red-400 text-[11px] font-mono font-bold">
-              + BUS
-            </text>
-            <rect
-              x="518"
-              y="88"
-              width="24"
-              height="416"
-              rx="5"
-              fill="#E2E8F0"
-              stroke="#1E293B"
-              strokeWidth={selectedWireId === 'dc-bus-main' ? '2.5' : '1.5'}
-            />
-            <text x="530" y="80" textAnchor="middle" className="fill-slate-900 dark:fill-slate-200 text-[11px] font-mono font-bold">
-              − BUS
-            </text>
-
-            {/* Main Inverter DC Positive Cable */}
-            <path d="M 362 199 L 472 199" fill="none" stroke="#DC2626" strokeWidth="6" strokeLinecap="round" />
-            {scenario !== 'loto' && (
-              <path
-                d="M 362 199 L 472 199"
-                fill="none"
-                stroke="#FECACA"
-                strokeWidth="3"
-                className={scenario === 'offgrid-load' ? 'animate-flow-reverse' : 'animate-flow'}
+            {/* Powder-Coated Grey-White Steel Frame (True 10-Slot RX6075177 Proportions) */}
+            <g filter="url(#sch-shadow)">
+              <rect
+                x="622"
+                y="24"
+                width="290"
+                height="746"
+                rx="8"
+                fill="url(#sch-steel)"
+                stroke="#475569"
+                strokeWidth="1.8"
               />
-            )}
+              {/* Dark Recessed Rack Interior */}
+              <rect x="640" y="60" width="254" height="702" rx="3" fill="#0F172A" />
+              {/* Vertical 19" Rack Mounting Rails */}
+              <rect x="640" y="60" width="8" height="702" fill="#64748B" />
+              <rect x="886" y="60" width="8" height="702" fill="#64748B" />
+            </g>
 
-            {/* Main Inverter DC Negative Cable */}
-            <path
-              d="M 362 223 L 444 223 L 444 252 L 518 252"
-              fill="none"
-              className="stroke-slate-800 dark:stroke-slate-300"
-              strokeWidth="6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            {scenario !== 'loto' && (
-              <path
-                d="M 362 223 L 444 223 L 444 252 L 518 252"
-                fill="none"
-                stroke="#94A3B8"
-                strokeWidth="2.5"
-                className={scenario === 'offgrid-load' ? 'animate-flow' : 'animate-flow-reverse'}
-              />
-            )}
-
-            {/* Main DC Gauge Callout */}
-            <rect
-              x="366"
-              y="268"
-              width="142"
-              height="36"
-              rx="5"
-              className="fill-white dark:fill-slate-900"
-              stroke={selectedWireId === 'dc-bus-main' ? '#DC2626' : '#94A3B8'}
-            />
-            <text x="437" y="283" textAnchor="middle" className="fill-slate-900 dark:fill-slate-100 text-[10px] font-mono font-semibold">
-              {bankSpecs.recommendedBusAwg.split(' or ')[0]}
+            {/* Cabinet Header Title & Exact Specs */}
+            <text x="767" y="40" textAnchor="middle" className="fill-slate-900 text-[11px] font-bold">
+              RUiXU RX6075177 · {bankSpecs.batteryCount}/10× RX-LFP48100H
             </text>
-            <text x="437" y="297" textAnchor="middle" className="fill-red-700 dark:fill-red-400 text-[10px] font-mono">
-              10–12 Nm · 300A BKR
-            </text>
-          </g>
-
-          {/* BMS COMMUNICATION BUS (Sunon12 CAN -> Master Battery) */}
-          <g
-            opacity={commsOpacity}
-            className="transition-opacity duration-200 cursor-pointer"
-            onClick={() => setSelectedWireId('bms-can-link')}
-          >
-            <path
-              d="M 362 158 L 415 158 L 415 58 L 620 58 L 620 96 L 642 96"
-              fill="none"
-              stroke="#2563EB"
-              strokeWidth="3.5"
-              strokeLinejoin="round"
-              markerEnd="url(#arrow-blue)"
-            />
-            {scenario !== 'loto' && (
-              <path
-                d="M 362 158 L 415 158 L 415 58 L 620 58 L 620 96 L 642 96"
-                fill="none"
-                stroke="#93C5FD"
-                strokeWidth="2"
-                className="animate-flow-reverse"
-              />
-            )}
-            <rect
-              x="418"
-              y="34"
-              width="202"
-              height="24"
-              rx="4"
-              fill="#EFF6FF"
-              stroke={selectedWireId === 'bms-can-link' ? '#2563EB' : '#93C5FD'}
-            />
-            <text x="519" y="50" textAnchor="middle" className="fill-blue-900 text-[10px] font-mono font-semibold">
-              CAN BMS · Pin 4(H) / Pin 5(L)
-            </text>
-          </g>
-
-          {/* RX-LFP48100H BATTERY RACK STACK (Up to 10 Individual Packs) */}
-          <g>
-            <rect
-              x="628"
-              y="34"
-              width="318"
-              height="492"
-              rx="10"
-              className="fill-white dark:fill-slate-900 stroke-slate-400 dark:stroke-slate-600"
-              strokeWidth="1.5"
-            />
-            <text x="644" y="56" className="fill-slate-900 dark:fill-slate-100 text-[12px] font-bold">
-              RuiXU Cabinet · {bankSpecs.batteryCount}× RX-LFP48100H
-            </text>
-            <text x="932" y="56" textAnchor="end" className="fill-slate-500 dark:fill-slate-400 text-[10px] font-mono">
-              {bankSpecs.nominalKwh} kWh · Wheeled
+            <text x="767" y="53" textAnchor="middle" className="fill-slate-600 text-[8.5px] font-mono font-semibold">
+              23.6&quot;×29.5&quot;×69.9&quot; · {bankSpecs.nominalKwh} kWh · {bankSpecs.totalWeightLbs.toLocaleString()} lbs
             </text>
 
-            {Array.from({ length: visiblePacks }).map((_, idx) => {
+            {/* Heavy-Duty Locking Casters */}
+            <rect x="648" y="770" width="30" height="9" fill="#475569" />
+            <circle cx="663" cy="788" r="11" fill="#0F172A" stroke="#475569" strokeWidth="1.8" />
+            <circle cx="663" cy="788" r="4" fill="#94A3B8" />
+            <rect x="856" y="770" width="30" height="9" fill="#475569" />
+            <circle cx="871" cy="788" r="11" fill="#0F172A" stroke="#475569" strokeWidth="1.8" />
+            <circle cx="871" cy="788" r="4" fill="#94A3B8" />
+
+            {/* 10 Fixed 3U Bays: Populated Bays Show UNSTRETCHED Official RX-LFP48100H Photos (238 × 68 = 3.50:1) */}
+            {Array.from({ length: 10 }).map((_, idx) => {
               const packY = startPackY + idx * packStep;
+              const isPopulated = idx < visiblePacks;
               const isMaster = idx === 0;
-              const isLast = idx === visiblePacks - 1;
-              const posLineY = packY + (compactMode ? 14 : 52);
-              const negLineY = packY + (compactMode ? 25 : 68);
-              const commsBoxY = packY + (compactMode ? 9 : 31);
-              const commsBoxH = compactMode ? 18 : 20;
+              const posY = packY + Math.round(packHeight * 0.45);
+              const negY = packY + Math.round(packHeight * 0.52);
+              const rjUpY = packY + Math.round(packHeight * 0.64);
+              const rjDownY = packY + Math.round(packHeight * 0.8);
+
+              if (!isPopulated) {
+                return (
+                  <g key={idx}>
+                    <rect
+                      x={packX}
+                      y={packY + 3}
+                      width={packW}
+                      height={packHeight - 6}
+                      rx="3"
+                      fill="#0F172A"
+                      stroke="#334155"
+                      strokeWidth="1"
+                      strokeDasharray="5 4"
+                    />
+                    <text
+                      x={packX + packW / 2}
+                      y={packY + packHeight / 2 + 3}
+                      textAnchor="middle"
+                      className="fill-slate-500 text-[9px] font-mono"
+                    >
+                      EMPTY 3U BAY #{idx + 1} (19.0&quot; × 5.2&quot;)
+                    </text>
+                  </g>
+                );
+              }
 
               return (
                 <g key={idx}>
-                  <rect
-                    x="644"
+                  {/* REAL Official RX-LFP48100H Straight-On Photo — Exact 3.50:1 Natural Ratio, Zero Distortion */}
+                  <image
+                    href={RUIXU_PACK_IMG}
+                    x={packX}
                     y={packY}
-                    width="286"
+                    width={packW}
                     height={packHeight}
-                    rx={compactMode ? '5' : '7'}
-                    className={
-                      scenario === 'cold-preheat'
-                        ? 'fill-amber-50 dark:fill-amber-950/35'
-                        : isMaster
-                        ? 'fill-slate-50 dark:fill-slate-800/90'
-                        : 'fill-white dark:fill-slate-900'
-                    }
-                    stroke={
-                      scenario === 'cold-preheat'
-                        ? '#D97706'
-                        : isMaster
-                        ? '#2563EB'
-                        : '#94A3B8'
-                    }
-                    strokeWidth={isMaster ? '2' : '1.1'}
+                    preserveAspectRatio="xMidYMid meet"
                   />
 
-                  {compactMode ? (
-                    <>
-                      <text x="654" y={packY + 15} className="fill-slate-900 dark:fill-slate-100 text-[10px] font-semibold">
-                        {isMaster ? '#1 MASTER' : `#${idx + 1} SLAVE`}
-                      </text>
-                      <text x="654" y={packY + 28} className="fill-slate-500 dark:fill-slate-400 text-[8.5px] font-mono">
-                        {scenario === 'cold-preheat'
-                          ? 'HEATING PAD ACTIVE (250–480W)'
-                          : isMaster
-                          ? 'ADD 5-6-7: 0-1-0 · CAN'
-                          : 'ADD: OFF · 51.2V 100Ah'}
-                      </text>
-                    </>
-                  ) : (
-                    <>
-                      <text x="656" y={packY + 21} className="fill-slate-900 dark:fill-slate-100 text-[11px] font-semibold">
-                        {isMaster ? 'Pack #1 (MASTER BMS)' : `Pack #${idx + 1} (SLAVE)`}
-                      </text>
-                      <text x="916" y={packY + 21} textAnchor="end" className="fill-slate-500 dark:fill-slate-400 text-[10px] font-mono">
-                        {scenario === 'cold-preheat' ? '-H WARMING' : '51.2V 100Ah'}
-                      </text>
-                      <rect
-                        x="656"
-                        y={packY + 31}
-                        width="118"
-                        height="20"
-                        rx="4"
-                        fill={isMaster ? '#DBEAFE' : '#F1F5F9'}
-                        onClick={() => setSelectedWireId('bms-daisy-chain')}
-                        className="cursor-pointer"
-                      />
-                      <text
-                        x="715"
-                        y={packY + 45}
-                        textAnchor="middle"
-                        className={`${isMaster ? 'fill-blue-900' : 'fill-slate-700'} text-[9.5px] font-mono font-medium`}
-                      >
-                        {isMaster ? 'ADD 5-6-7: 0-1-0' : 'ADD: ALL OFF'}
-                      </text>
-                      <text x="656" y={packY + 69} className="fill-slate-500 dark:fill-slate-400 text-[9.5px] font-mono">
-                        Dual +/− · Ground · DRY · Power SW
-                      </text>
-                    </>
+                  {/* Subtle Heating Thermal Tint in Cold Pre-Heat Simulation */}
+                  {scenario === 'cold-preheat' && (
+                    <rect
+                      x={packX}
+                      y={packY}
+                      width={packW}
+                      height={packHeight}
+                      fill="rgba(245, 158, 11, 0.18)"
+                      stroke="#F59E0B"
+                      strokeWidth="1.5"
+                    />
                   )}
 
-                  {/* RJ45 Comms Ports on Pack */}
+                  {/* Crisp Frame Border & Master Pack #1 Highlight */}
                   <rect
-                    x={compactMode ? 786 : 782}
-                    y={commsBoxY}
-                    width={compactMode ? 76 : 66}
-                    height={commsBoxH}
+                    x={packX}
+                    y={packY}
+                    width={packW}
+                    height={packHeight}
+                    fill="none"
+                    stroke={isMaster ? '#2563EB' : '#475569'}
+                    strokeWidth={isMaster ? '2.2' : '0.9'}
+                  />
+
+                  {/* Left Rail Slot Badge (#1M / #2..#10) */}
+                  <rect
+                    x="625"
+                    y={packY + Math.round(packHeight / 2) - 8}
+                    width="20"
+                    height="16"
                     rx="3"
-                    fill="#EFF6FF"
-                    stroke="#93C5FD"
-                    opacity={commsOpacity}
-                    onClick={() =>
-                      setSelectedWireId(isMaster ? 'bms-can-link' : 'bms-daisy-chain')
-                    }
-                    className="cursor-pointer"
+                    fill={isMaster ? '#2563EB' : '#1E293B'}
                   />
                   <text
-                    x={compactMode ? 824 : 815}
-                    y={commsBoxY + (compactMode ? 12.5 : 14)}
+                    x="635"
+                    y={packY + Math.round(packHeight / 2) + 3.5}
                     textAnchor="middle"
-                    opacity={commsOpacity}
-                    className="fill-blue-800 text-[8px] font-mono font-semibold"
+                    className="fill-white text-[8.5px] font-mono font-bold"
                   >
-                    {isMaster ? 'C-UP / DN' : isLast ? 'C-UP' : 'C-UP / DN'}
+                    {isMaster ? '#1M' : `#${idx + 1}`}
                   </text>
 
-                  {compactMode && (
-                    <text x="920" y={packY + 22} textAnchor="end" className="fill-slate-500 dark:fill-slate-400 text-[8.5px] font-mono">
-                      {scenario === 'cold-preheat' ? 'HEAT' : '125A · -H'}
-                    </text>
+                  {/* ADD DIP Protocol Micro-Tag on Master Pack */}
+                  {isMaster && (
+                    <g
+                      className="cursor-pointer"
+                      onClick={() => setSelectedWireId('bms-daisy-chain')}
+                    >
+                      <rect
+                        x={packX + 128}
+                        y={packY + 3}
+                        width="88"
+                        height="15"
+                        rx="3"
+                        fill="rgba(37, 99, 235, 0.94)"
+                      />
+                      <text
+                        x={packX + 172}
+                        y={packY + 13}
+                        textAnchor="middle"
+                        className="fill-white text-[8px] font-mono font-bold"
+                      >
+                        ADD: 0-1-0 (PYL)
+                      </text>
+                    </g>
                   )}
 
-                  {/* DC + and - Lugs to Vertical Rack Busbars */}
+                  {/* Equal-Length Red (+) Quick-Lock Jumper from Real Left (+) Terminal to Left Copper Busbar */}
                   <g
                     opacity={dcOpacity}
                     className="cursor-pointer"
                     onClick={() => setSelectedWireId('dc-pack-leads')}
                   >
                     <path
-                      d={`M 644 ${posLineY} L 496 ${posLineY}`}
+                      d={`M ${posSocketX} ${posY} C ${posSocketX - 42} ${posY}, ${posBusX + 38} ${posY}, ${posBusX + 10} ${posY}`}
                       fill="none"
                       stroke="#DC2626"
-                      strokeWidth={compactMode ? '2.5' : '3.5'}
+                      strokeWidth="4"
+                      strokeLinecap="round"
                     />
-                    <circle cx="496" cy={posLineY} r={compactMode ? '3' : '4'} fill="#DC2626" />
-
-                    <path
-                      d={`M 644 ${negLineY} L 542 ${negLineY}`}
-                      fill="none"
-                      className="stroke-slate-800 dark:stroke-slate-300"
-                      strokeWidth={compactMode ? '2.5' : '3.5'}
-                    />
-                    <circle cx="542" cy={negLineY} r={compactMode ? '3' : '4'} className="fill-slate-800 dark:fill-slate-300" />
+                    <circle cx={posSocketX} cy={posY} r="4" fill="#991B1B" stroke="#FFFFFF" strokeWidth="1" />
+                    <circle cx={posBusX + 10} cy={posY} r="3.6" fill="#F8FAFC" stroke="#991B1B" strokeWidth="1.2" />
                   </g>
 
-                  {/* Daisy-Chain Comms Cable to Next Pack */}
+                  {/* Equal-Length Black (−) Quick-Lock Jumper from Real Right (−) Terminal to Right Copper Busbar */}
+                  <g
+                    opacity={dcOpacity}
+                    className="cursor-pointer"
+                    onClick={() => setSelectedWireId('dc-pack-leads')}
+                  >
+                    <path
+                      d={`M ${negSocketX} ${negY} C ${negSocketX + 34} ${negY}, ${negBusX - 28} ${negY}, ${negBusX + 10} ${negY}`}
+                      fill="none"
+                      stroke="#0F172A"
+                      strokeWidth="4"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d={`M ${negSocketX} ${negY} C ${negSocketX + 34} ${negY}, ${negBusX - 28} ${negY}, ${negBusX + 10} ${negY}`}
+                      fill="none"
+                      stroke="#64748B"
+                      strokeWidth="1"
+                      strokeLinecap="round"
+                    />
+                    <circle cx={negSocketX} cy={negY} r="4" fill="#0F172A" stroke="#CBD5E1" strokeWidth="1" />
+                    <circle cx={negBusX + 10} cy={negY} r="3.6" fill="#F8FAFC" stroke="#0F172A" strokeWidth="1.2" />
+                  </g>
+
+                  {/* Inter-Battery Blue CAT6 Daisy-Chain Jumpers (C-DOWN -> Next Pack C-UP) */}
                   {idx < visiblePacks - 1 && (
                     <g
                       opacity={commsOpacity}
@@ -938,35 +873,210 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
                       onClick={() => setSelectedWireId('bms-daisy-chain')}
                     >
                       <path
-                        d={`M ${compactMode ? 826 : 815} ${commsBoxY + commsBoxH} L ${compactMode ? 826 : 815} ${startPackY + (idx + 1) * packStep + (compactMode ? 9 : 31)}`}
+                        d={`M ${rj45PortX} ${rjDownY} C ${rj45PortX + 18} ${rjDownY + 5}, ${rj45PortX + 18} ${startPackY + (idx + 1) * packStep + Math.round(packHeight * 0.64) - 5}, ${rj45PortX} ${startPackY + (idx + 1) * packStep + Math.round(packHeight * 0.64)}`}
                         fill="none"
-                        stroke="#0284C7"
-                        strokeWidth="2"
+                        stroke="#2563EB"
+                        strokeWidth="2.5"
                         markerEnd="url(#arrow-blue)"
                       />
                     </g>
                   )}
 
-                  {/* Diagonal Busbar Take-off Indicators */}
+                  {/* Master C-UP Port Highlight Ring */}
                   {isMaster && (
-                    <g opacity={dcOpacity}>
-                      <circle cx="484" cy={posLineY} r="5.5" fill="#DC2626" stroke="#FFFFFF" strokeWidth="1.5" />
-                      <text x="588" y={posLineY - 4} textAnchor="middle" className="fill-red-700 dark:fill-red-400 text-[9px] font-mono font-semibold">
-                        TOP + TAKE-OFF
-                      </text>
-                    </g>
-                  )}
-                  {isLast && (
-                    <g opacity={dcOpacity}>
-                      <circle cx="530" cy={negLineY} r="5.5" fill="#1E293B" stroke="#FFFFFF" strokeWidth="1.5" />
-                      <text x="588" y={negLineY + 11} textAnchor="middle" className="fill-slate-800 dark:fill-slate-300 text-[9px] font-mono font-semibold">
-                        BOT − TAKE-OFF
-                      </text>
-                    </g>
+                    <circle
+                      cx={rj45PortX}
+                      cy={rjUpY}
+                      r="6"
+                      fill="rgba(37,99,235,0.22)"
+                      stroke="#2563EB"
+                      strokeWidth="1.8"
+                      opacity={commsOpacity}
+                    />
                   )}
                 </g>
               );
             })}
+          </g>
+
+          {/* LEFT (+) & RIGHT (−) 25×3 mm FACTORY COPPER VERTICAL BUSBARS (300A Rated) */}
+          <g
+            opacity={dcOpacity}
+            className="transition-opacity duration-200 cursor-pointer"
+            onClick={() => setSelectedWireId('dc-bus-main')}
+          >
+            {/* LEFT POSITIVE 25×3mm COPPER BUSBAR */}
+            <rect
+              x={posBusX - 6}
+              y="60"
+              width="32"
+              height="702"
+              rx="5"
+              fill="rgba(254, 226, 226, 0.55)"
+              stroke={selectedWireId === 'dc-bus-main' ? '#DC2626' : '#F87171'}
+              strokeWidth={selectedWireId === 'dc-bus-main' ? '2.2' : '1.2'}
+            />
+            <rect
+              x={posBusX + 3}
+              y="72"
+              width="14"
+              height="678"
+              rx="2"
+              fill="url(#sch-copper)"
+              stroke="#7C2D12"
+              strokeWidth="1"
+            />
+            <rect x={posBusX - 3} y="46" width="26" height="17" rx="3" fill="#DC2626" />
+            <text x={posBusX + 10} y="57.5" textAnchor="middle" className="fill-white text-[8.5px] font-mono font-bold">
+              + Cu
+            </text>
+
+            {/* RIGHT NEGATIVE 25×3mm COPPER BUSBAR */}
+            <rect
+              x={negBusX - 6}
+              y="60"
+              width="32"
+              height="702"
+              rx="5"
+              fill="rgba(226, 232, 240, 0.65)"
+              stroke={selectedWireId === 'dc-bus-main' ? '#0F172A' : '#64748B'}
+              strokeWidth={selectedWireId === 'dc-bus-main' ? '2.2' : '1.2'}
+            />
+            <rect
+              x={negBusX + 3}
+              y="72"
+              width="14"
+              height="678"
+              rx="2"
+              fill="url(#sch-copper)"
+              stroke="#1E293B"
+              strokeWidth="1"
+            />
+            <rect x={negBusX - 3} y="46" width="26" height="17" rx="3" fill="#0F172A" />
+            <text x={negBusX + 10} y="57.5" textAnchor="middle" className="fill-white text-[8.5px] font-mono font-bold">
+              − Cu
+            </text>
+
+            {/* MAIN 48V DC POSITIVE CABLE: Sunon12 BATT+ Stud -> TOP (+) Take-Off */}
+            <path
+              d={`M 122 480 L 122 504 Q 122 514 132 514 L 502 514 Q 512 514 512 504 L 512 ${firstPosY} L ${posBusX + 10} ${firstPosY}`}
+              fill="none"
+              stroke="#B91C1C"
+              strokeWidth="8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d={`M 122 480 L 122 504 Q 122 514 132 514 L 502 514 Q 512 514 512 504 L 512 ${firstPosY} L ${posBusX + 10} ${firstPosY}`}
+              fill="none"
+              stroke="#F87171"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            />
+            {scenario !== 'loto' && (
+              <path
+                d={`M 122 480 L 122 504 Q 122 514 132 514 L 502 514 Q 512 514 512 504 L 512 ${firstPosY} L ${posBusX + 10} ${firstPosY}`}
+                fill="none"
+                stroke="#FEF2F2"
+                strokeWidth="3.2"
+                className={scenario === 'offgrid-load' ? 'animate-flow-reverse' : 'animate-flow'}
+              />
+            )}
+            <circle cx={posBusX + 10} cy={firstPosY} r="6.5" fill="#DC2626" stroke="#FFFFFF" strokeWidth="1.8" />
+            <rect x="412" y={firstPosY - 12} width="92" height="20" rx="4" fill="#FEF2F2" stroke="#DC2626" />
+            <text x="458" y={firstPosY + 1} textAnchor="middle" className="fill-red-900 text-[8.5px] font-mono font-bold">
+              TOP + TAKE-OFF
+            </text>
+
+            {/* MAIN 48V DC NEGATIVE CABLE: Sunon12 BATT- Stud -> BOTTOM (−) Take-Off */}
+            <path
+              d={`M 150 480 L 150 564 Q 150 572 158 572 L 494 572 Q 504 572 504 582 L 504 770 Q 504 780 514 780 L ${negBusX + 38} 780 Q ${negBusX + 48} 780 ${negBusX + 48} 770 L ${negBusX + 48} ${lastNegY} L ${negBusX + 10} ${lastNegY}`}
+              fill="none"
+              stroke="#0F172A"
+              strokeWidth="8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d={`M 150 480 L 150 564 Q 150 572 158 572 L 494 572 Q 504 572 504 582 L 504 770 Q 504 780 514 780 L ${negBusX + 38} 780 Q ${negBusX + 48} 780 ${negBusX + 48} 770 L ${negBusX + 48} ${lastNegY} L ${negBusX + 10} ${lastNegY}`}
+              fill="none"
+              stroke="#64748B"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+            />
+            {scenario !== 'loto' && (
+              <path
+                d={`M 150 480 L 150 564 Q 150 572 158 572 L 494 572 Q 504 572 504 582 L 504 770 Q 504 780 514 780 L ${negBusX + 38} 780 Q ${negBusX + 48} 780 ${negBusX + 48} 770 L ${negBusX + 48} ${lastNegY} L ${negBusX + 10} ${lastNegY}`}
+                fill="none"
+                stroke="#CBD5E1"
+                strokeWidth="3"
+                className={scenario === 'offgrid-load' ? 'animate-flow' : 'animate-flow-reverse'}
+              />
+            )}
+            <circle cx={negBusX + 10} cy={lastNegY} r="6.5" fill="#0F172A" stroke="#FFFFFF" strokeWidth="1.8" />
+            <rect x="920" y="768" width="102" height="20" rx="4" fill="#F1F5F9" stroke="#1E293B" />
+            <text x="971" y="781" textAnchor="middle" className="fill-slate-900 text-[8.5px] font-mono font-bold">
+              BOT − TAKE-OFF
+            </text>
+
+            {/* Main DC Gauge Callout Card */}
+            <rect
+              x="376"
+              y="334"
+              width="156"
+              height="48"
+              rx="6"
+              className="fill-white dark:fill-slate-900"
+              stroke={selectedWireId === 'dc-bus-main' ? '#DC2626' : '#94A3B8'}
+              strokeWidth="1.4"
+            />
+            <text x="454" y="352" textAnchor="middle" className="fill-slate-900 dark:fill-slate-100 text-[10px] font-mono font-bold">
+              {bankSpecs.recommendedBusAwg.split(' or ')[0]}
+            </text>
+            <text x="454" y="366" textAnchor="middle" className="fill-red-700 dark:fill-red-400 text-[9px] font-mono font-semibold">
+              300A Busbar · 10–12 Nm
+            </text>
+            <text x="454" y="377" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[8.5px] font-mono">
+              25×3 mm Copper Bars
+            </text>
+          </g>
+
+          {/* BMS CLOSED-LOOP CAN CABLE (Sunon12 Green Comms PCB -> Master Pack #1 C-UP) */}
+          <g
+            opacity={commsOpacity}
+            className="transition-opacity duration-200 cursor-pointer"
+            onClick={() => setSelectedWireId('bms-can-link')}
+          >
+            <path
+              d={`M 294 316 L 392 316 L 392 42 L ${rj45PortX} 42 L ${rj45PortX} ${startPackY + Math.round(packHeight * 0.64) - 6}`}
+              fill="none"
+              stroke="#2563EB"
+              strokeWidth="3.6"
+              strokeLinejoin="round"
+              markerEnd="url(#arrow-blue)"
+            />
+            {scenario !== 'loto' && (
+              <path
+                d={`M 294 316 L 392 316 L 392 42 L ${rj45PortX} 42 L ${rj45PortX} ${startPackY + Math.round(packHeight * 0.64) - 6}`}
+                fill="none"
+                stroke="#93C5FD"
+                strokeWidth="2"
+                className="animate-flow-reverse"
+              />
+            )}
+            <rect
+              x="396"
+              y="14"
+              width="216"
+              height="24"
+              rx="4"
+              fill="#EFF6FF"
+              stroke={selectedWireId === 'bms-can-link' ? '#2563EB' : '#60A5FA'}
+              strokeWidth="1.4"
+            />
+            <text x="504" y="29.5" textAnchor="middle" className="fill-blue-900 text-[9.5px] font-mono font-bold">
+              CAN BMS · Pin 4(H) / Pin 5(L) → C-UP
+            </text>
           </g>
         </svg>
       </div>
@@ -982,7 +1092,7 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
           </div>
           <span className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
             <Info className="w-3.5 h-3.5" />
-            Click any wire run or terminal block in the diagram to inspect specs
+            Click any wire run, busbar, or terminal block in the diagram to inspect specs
           </span>
         </div>
 
