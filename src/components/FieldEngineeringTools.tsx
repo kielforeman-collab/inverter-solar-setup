@@ -81,9 +81,9 @@ export const FieldEngineeringTools: React.FC<FieldEngineeringToolsProps> = ({
   // Backup Autonomy Math
   const inverterIdleW = inverter.idleDrawW;
   const isHeatingNeeded = ambientC < 5;
-  // Estimate 1.5h pre-heat energy if starting cold
+  // Estimate 1.5h pre-heat energy if starting cold (480W/pack datasheet heater draw)
   const preheatKwh = isHeatingNeeded
-    ? +((bankSpecs.batteryCount * 0.35 * 1.5)).toFixed(2)
+    ? +(((bankSpecs.heaterDrawMaxW / 1000) * 1.5)).toFixed(2)
     : 0;
   const effectiveUsableKwh = Math.max(0.5, bankSpecs.usableKwh - preheatKwh);
   const totalAcDrawW = avgLoadW / 0.94 + inverterIdleW;
@@ -141,10 +141,20 @@ export const FieldEngineeringTools: React.FC<FieldEngineeringToolsProps> = ({
             <div className="text-[11px] font-mono text-slate-400">BMS CAN Bus</div>
             <div
               className={`text-base font-mono font-bold mt-0.5 ${
-                completedBootOrder >= 4 ? 'text-emerald-400' : 'text-slate-300'
+                completedBootOrder >= 4
+                  ? inverter.brand === 'EG4'
+                    ? 'text-amber-400'
+                    : 'text-emerald-400'
+                  : 'text-slate-300'
               }`}
             >
-              {completedBootOrder >= 4 ? 'PYL Locked · 82%' : completedBootOrder >= 3 ? 'Awaiting Setup' : 'Offline'}
+              {completedBootOrder >= 4
+                ? inverter.brand === 'EG4'
+                  ? 'Verify CAN · 82%'
+                  : 'CAN Locked · 82%'
+                : completedBootOrder >= 3
+                ? 'Awaiting Setup'
+                : 'Offline'}
             </div>
           </div>
           <div className="bg-slate-900 dark:bg-slate-950 border border-slate-800 rounded-lg p-3">

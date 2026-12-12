@@ -127,7 +127,7 @@ export const BmsDipConfigurator: React.FC<BmsDipConfiguratorProps> = ({ inverter
   const decodeDipPattern = () => {
     if (patternKey === '0000010') {
       return {
-        status: 'valid' as const,
+        status: (inverter.brand === 'EG4' ? 'warning' : 'valid') as 'valid' | 'warning',
         badge: inverter.brand === 'EG4' ? `Unverified for ${inverter.shortName} (Master)` : `${inverter.shortName} Recommended (Master)`,
         title: `Master Pack #1 — ${inverter.bmsProtocolLabel} (0-1-0)`,
         detail: inverter.brand === 'EG4'

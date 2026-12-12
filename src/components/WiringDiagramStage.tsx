@@ -207,7 +207,15 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
           { text: `CHG: 0A`, color: 'fill-sky-300' },
         ]
       : [
-          { text: inverter.bmsProtocolShort, color: 'fill-emerald-400' },
+          {
+            text:
+              inverter.brand === 'EG4'
+                ? 'CAN (VERIFY)'
+                : inverter.id === 'sunon12'
+                ? 'LF16 · PYL'
+                : 'PYL / RUiXU',
+            color: inverter.brand === 'EG4' ? 'fill-amber-400' : 'fill-emerald-400',
+          },
           { text: `MAX ${bankSpecs.recommendedChargeAmps}A`, color: 'fill-slate-200' },
           { text: `${bankSpecs.nominalKwh}kWh`, color: 'fill-sky-300' },
         ];
@@ -550,7 +558,7 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
                   L1 / L2 / N / PE
                 </text>
                 <text x="270" y="420" textAnchor="middle" className="fill-emerald-400 text-[8.5px] font-mono">
-                  {inverter.loadBreakerLabel}
+                  {inverter.loadBreakerLabel.split(' · ')[0]}
                 </text>
                 <text x="270" y="436" textAnchor="middle" className="fill-slate-400 text-[8px] font-mono">
                   120V/240V Split-Phase
@@ -621,7 +629,7 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
               600V DC Isolator + SPD
             </text>
             <text x="42" y="691" className="fill-slate-600 dark:fill-slate-400 text-[10px] font-mono">
-              {inverter.mpptCurrentLabel}
+              {inverter.mpptCount}× {inverter.maxMpptCurrentA}A ({inverter.maxMpptIscA}A Isc)
             </text>
 
             {/* PV1 & PV2 Conductors rising into real Sunon12 bottom knockouts */}
@@ -702,12 +710,24 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
                 setSelectedWireId('ac-gen-smart');
               }}
             />
-            <text x="386" y="649" textAnchor="middle" className="fill-emerald-900 text-[10px] font-mono">
-              GEN / SMART 60A
+            <text x="386" y="649" textAnchor="middle" className="fill-emerald-900 text-[9.5px] font-mono">
+              {inverter.id === 'sunon12'
+                ? 'GEN/SMART 63A'
+                : inverter.id === 'rx-12k'
+                ? 'GEN 11.4 kW'
+                : inverter.id === 'eg4-12kpv'
+                ? 'GEN/SMART 80A'
+                : 'GEN 62.5A / 63A'}
             </text>
 
             <text x="234" y="676" className="fill-slate-600 dark:fill-slate-400 text-[10px] font-mono">
-              6 AWG Cu (L1/L2/N/PE)
+              {inverter.id === 'sunon12'
+                ? '2/0 Grid · 1 Load · 6 Gen Cu'
+                : inverter.id === 'rx-12k'
+                ? '2/0 AWG Cu (200A Pass-Through)'
+                : inverter.id === 'eg4-12kpv'
+                ? 'Max 4 AWG Cu (80A Terminals)'
+                : '3 AWG Min (Grid/Load) · 6 Smart'}
             </text>
             <text x="234" y="692" className="fill-emerald-700 dark:fill-emerald-400 text-[10px] font-mono">
               Single N-G Bond at Main Service

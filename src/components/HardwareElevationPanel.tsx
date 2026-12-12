@@ -260,8 +260,15 @@ export const HardwareElevationPanel: React.FC<HardwareElevationPanelProps> = ({
                     stroke="#334155"
                     strokeWidth="1.2"
                   />
-                  <text x="156" y="128" textAnchor="middle" className="fill-emerald-400 text-[8px] font-mono font-bold">
-                    {inverter.bmsProtocolShort}
+                  <text
+                    x="156"
+                    y="128"
+                    textAnchor="middle"
+                    className={`${
+                      inverter.brand === 'EG4' ? 'fill-amber-400' : 'fill-emerald-400'
+                    } text-[8px] font-mono font-bold`}
+                  >
+                    {inverter.brand === 'EG4' ? 'CAN (VERIFY)' : inverter.id === 'sunon12' ? 'LF16 · PYL' : 'PYL / RUiXU'}
                   </text>
                   <text x="156" y="140" textAnchor="middle" className="fill-sky-300 text-[7.5px] font-mono">
                     {inverter.mpptCount}× MPPT · 120/240V
