@@ -1,0 +1,8 @@
+{
+  "name": "Remix Sunon12 Install Guide",
+  "description": "Graphical step-by-step installation guide, interactive wiring schematics, BMS pinout reference, and inverter parameter matrix for the RuiXU Sunon12 12kW inverter and RX-LFP48100H batteries.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

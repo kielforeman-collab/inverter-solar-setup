@@ -1,0 +1,642 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  AlertTriangle,
+  ArrowRight,
+  Check,
+  CheckSquare,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Moon,
+  Printer,
+  RotateCcw,
+  Square,
+  Sun,
+  Wrench,
+} from 'lucide-react';
+import { BmsDipConfigurator } from './components/BmsDipConfigurator';
+import { FieldEngineeringTools } from './components/FieldEngineeringTools';
+import { HardwareElevationPanel } from './components/HardwareElevationPanel';
+import { InverterSettingsMatrix } from './components/InverterSettingsMatrix';
+import { LayerToggles, WiringDiagramStage } from './components/WiringDiagramStage';
+import {
+  calculateBankSpecs,
+  INSTALL_STEPS,
+  StepId,
+} from './data/systemData';
+
+const CHECKLIST_STORAGE_KEY = 'sunon12_install_checklist_v1';
+const BANK_COUNT_STORAGE_KEY = 'sunon12_battery_count_v2';
+const THEME_STORAGE_KEY = 'sunon12_theme_v1';
+
+export default function App() {
+  const [darkMode, setDarkMode] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(THEME_STORAGE_KEY) === 'dark';
+    } catch {
+      return false;
+    }
+  });
+
+  const [batteryCount, setBatteryCount] = useState<number>(() => {
+    try {
+      const saved = localStorage.getItem(BANK_COUNT_STORAGE_KEY);
+      const parsed = saved ? parseInt(saved, 10) : 10;
+      return parsed >= 1 && parsed <= 10 ? parsed : 10;
+    } catch {
+      return 10;
+    }
+  });
+
+  const [activeStepId, setActiveStepId] = useState<StepId>('dc-bus');
+  const [layers, setLayers] = useState<LayerToggles>({
+    dcPower: true,
+    comms: true,
+    solarPv: true,
+    acGround: true,
+  });
+
+  const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>(() => {
+    try {
+      const raw = localStorage.getItem(CHECKLIST_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (darkMode) {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, darkMode ? 'dark' : 'light');
+    } catch {
+      // Ignore storage errors
+    }
+  }, [darkMode]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(BANK_COUNT_STORAGE_KEY, String(batteryCount));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [batteryCount]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(checkedItems));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [checkedItems]);
+
+  const bankSpecs = useMemo(() => calculateBankSpecs(batteryCount), [batteryCount]);
+
+  const activeStepIndex = INSTALL_STEPS.findIndex((s) => s.id === activeStepId);
+  const activeStep = INSTALL_STEPS[activeStepIndex] || INSTALL_STEPS[0];
+
+  const totalCheckCount = useMemo(
+    () => INSTALL_STEPS.reduce((acc, step) => acc + step.checklist.length, 0),
+    []
+  );
+  const completedCheckCount = useMemo(
+    () =>
+      INSTALL_STEPS.reduce(
+        (acc, step) =>
+          acc + step.checklist.filter((item) => Boolean(checkedItems[item.id])).length,
+        0
+      ),
+    [checkedItems]
+  );
+
+  const progressPct = Math.round((completedCheckCount / totalCheckCount) * 100);
+  const isCurrentStepComplete = activeStep.checklist.every((item) =>
+    Boolean(checkedItems[item.id])
+  );
+
+  const toggleCheckItem = (id: string) => {
+    setCheckedItems((prev) => ({
+      ...prev,
+      [id]: !prev[id],
+    }));
+  };
+
+  const toggleAllInCurrentStep = () => {
+    const targetValue = !isCurrentStepComplete;
+    setCheckedItems((prev) => {
+      const next = { ...prev };
+      activeStep.checklist.forEach((item) => {
+        next[item.id] = targetValue;
+      });
+      return next;
+    });
+  };
+
+  const resetChecklist = () => {
+    setCheckedItems({});
+  };
+
+  const handleToggleLayer = (layer: keyof LayerToggles) => {
+    setLayers((prev) => ({
+      ...prev,
+      [layer]: !prev[layer],
+    }));
+  };
+
+  const handleResetLayers = () => {
+    setLayers({
+      dcPower: true,
+      comms: true,
+      solarPv: true,
+      acGround: true,
+    });
+  };
+
+  const goToStep = (stepId: StepId) => {
+    setActiveStepId(stepId);
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors">
+      {/* Strict 3-Zone Top Navigation Bar */}
+      <header className="sticky top-0 z-30 bg-white/95 dark:bg-slate-950/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
+          {/* Zone 1: Single-line Brand Wordmark */}
+          <a
+            href="#overview"
+            className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0"
+          >
+            Sunon12 Install Guide
+          </a>
+
+          {/* Zone 2: 5 Concise Single-Line Nav Links */}
+          <nav
+            aria-label="Primary sections"
+            className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-400"
+          >
+            <a
+              href="#overview"
+              className="hover:text-slate-900 dark:hover:text-white hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+            >
+              Overview
+            </a>
+            <a
+              href="#step-by-step"
+              className="hover:text-slate-900 dark:hover:text-white hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+            >
+              Wiring
+            </a>
+            <a
+              href="#bms-settings"
+              className="hover:text-slate-900 dark:hover:text-white hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+            >
+              BMS &amp; DIPs
+            </a>
+            <a
+              href="#field-tools"
+              className="hover:text-slate-900 dark:hover:text-white hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+            >
+              Field Tools
+            </a>
+            <a
+              href="#inverter-settings"
+              className="hover:text-slate-900 dark:hover:text-white hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+            >
+              Settings
+            </a>
+          </nav>
+
+          {/* Zone 3: 1 Primary Action */}
+          <div className="shrink-0">
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-slate-900 dark:bg-blue-600 rounded-lg hover:bg-slate-800 dark:hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              <span>Print Checklist</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="flex-1 max-w-[1360px] w-full mx-auto px-4 sm:px-6">
+        {/* Hero Split Section */}
+        <section id="overview" className="py-8 sm:py-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            {/* Left Column: Title, Bank Configurator, Primary Actions */}
+            <div className="lg:col-span-6 flex flex-col justify-between gap-6">
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+                  <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
+                    51.2V LiFePO4 · 12 kW Split-Phase · Closed-Loop CAN
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setDarkMode((prev) => !prev)}
+                    className="no-print inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    {darkMode ? (
+                      <>
+                        <Sun className="w-3.5 h-3.5 text-amber-400" />
+                        <span>Light Mode</span>
+                      </>
+                    ) : (
+                      <>
+                        <Moon className="w-3.5 h-3.5 text-slate-600" />
+                        <span>Field Dark</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+                <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-white tracking-tight leading-tight text-balance">
+                  RuiXU Sunon12 &amp; RX-LFP48100H Graphical Install Guide
+                </h1>
+                <p className="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-xl">
+                  Interactive wiring schematics with live current simulation, clickable DIP switch
+                  decoding, official front-panel port explorer, DC voltage-drop calculations, and
+                  commissioning drills tailored to your exact battery bank.
+                </p>
+              </div>
+
+              {/* Interactive Battery Bank Size Configurator */}
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    Select RX-LFP48100H Bank Size
+                  </span>
+                  <span className="text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+                    {bankSpecs.batteryCount} × 5.12 kWh = {bankSpecs.nominalKwh} kWh
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-5 gap-2 mb-4">
+                  {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
+                    <button
+                      key={num}
+                      type="button"
+                      onClick={() => setBatteryCount(num)}
+                      className={`py-2 px-1.5 text-xs font-mono font-semibold rounded-lg border transition-colors whitespace-nowrap cursor-pointer tabular-nums ${
+                        batteryCount === num
+                          ? 'bg-blue-600 text-white border-blue-600'
+                          : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                      }`}
+                    >
+                      {num === 10 ? '10 (Rack)' : `${num} Pack${num > 1 ? 's' : ''}`}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs mb-3">
+                  <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-lg p-2.5">
+                    <div className="text-slate-500 dark:text-slate-400">Recommended Bus Wire</div>
+                    <div className="font-mono font-semibold text-slate-900 dark:text-slate-100 mt-0.5">
+                      {bankSpecs.recommendedBusAwg}
+                    </div>
+                  </div>
+                  <div className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-lg p-2.5">
+                    <div className="text-slate-500 dark:text-slate-400">Max Inverter Output</div>
+                    <div className="font-mono font-semibold text-slate-900 dark:text-slate-100 tabular-nums mt-0.5">
+                      {bankSpecs.maxContinuousKw} kW Continuous
+                    </div>
+                  </div>
+                  <div className="col-span-2 sm:col-span-1 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-lg p-2.5">
+                    <div className="text-slate-500 dark:text-slate-400">LCD Charge Setting</div>
+                    <div className="font-mono font-semibold text-blue-700 dark:text-blue-400 tabular-nums mt-0.5">
+                      {bankSpecs.recommendedChargeAmps}A Rec ({bankSpecs.maxChargeAmps}A Max)
+                    </div>
+                  </div>
+                </div>
+
+                <p
+                  className={`text-xs leading-relaxed ${
+                    bankSpecs.fullPowerReady
+                      ? 'text-slate-600 dark:text-slate-400'
+                      : 'text-amber-800 dark:text-amber-300 font-medium'
+                  }`}
+                >
+                  {bankSpecs.sizingNote}
+                </p>
+              </div>
+
+              {/* Primary CTA & Overall Commissioning Progress */}
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <a
+                  href="#step-by-step"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap shrink-0"
+                >
+                  <span>Start Step-by-Step Wiring</span>
+                  <ArrowRight className="w-4 h-4" />
+                </a>
+
+                <div className="flex-1 min-w-[180px] max-w-xs">
+                  <div className="flex items-center justify-between text-xs font-mono text-slate-600 dark:text-slate-400 mb-1 tabular-nums">
+                    <span>Field Verification</span>
+                    <span className="font-semibold text-slate-900 dark:text-slate-100">
+                      {completedCheckCount}/{totalCheckCount} ({progressPct}%)
+                    </span>
+                  </div>
+                  <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                    <div
+                      className="h-full bg-emerald-600 dark:bg-emerald-500 transition-all duration-200"
+                      style={{ width: `${progressPct}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Column: Interactive Sunon12 & 10-Bay Wheeled Cabinet Elevation */}
+            <div className="lg:col-span-6">
+              <HardwareElevationPanel
+                bankSpecs={bankSpecs}
+                onSelectBatteryCount={setBatteryCount}
+              />
+            </div>
+          </div>
+
+          {/* 4-Column Full-Width Specification Strip Below Hero */}
+          <div className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+              <div className="text-xs text-slate-500 dark:text-slate-400">Split-Phase AC Output</div>
+              <div className="mt-1 text-xl font-mono font-bold text-slate-900 dark:text-white tabular-nums">
+                12 kW <span className="text-xs font-normal text-slate-500 dark:text-slate-400">/ 18 kVA Surge</span>
+              </div>
+              <div className="mt-1 text-xs text-slate-500 dark:text-slate-400 font-mono">
+                120V / 240V · L1/L2/N/PE
+              </div>
+            </div>
+
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+              <div className="text-xs text-slate-500 dark:text-slate-400">Dual MPPT Solar Input</div>
+              <div className="mt-1 text-xl font-mono font-bold text-slate-900 dark:text-white tabular-nums">
+                24 kW <span className="text-xs font-normal text-slate-500 dark:text-slate-400">500V Max Voc</span>
+              </div>
+              <div className="mt-1 text-xs text-slate-500 dark:text-slate-400 font-mono">
+                90–450V · 32A / 32A
+              </div>
+            </div>
+
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+              <div className="text-xs text-slate-500 dark:text-slate-400">Selected Storage Bank</div>
+              <div className="mt-1 text-xl font-mono font-bold text-slate-900 dark:text-white tabular-nums">
+                {bankSpecs.nominalKwh} kWh{' '}
+                <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
+                  ({bankSpecs.usableKwh} usable)
+                </span>
+              </div>
+              <div className="mt-1 text-xs text-slate-500 dark:text-slate-400 font-mono">
+                {bankSpecs.batteryCount}× RX-LFP48100H (-20°C)
+              </div>
+            </div>
+
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+              <div className="text-xs text-slate-500 dark:text-slate-400">DC Bus &amp; Cabinet Load</div>
+              <div className="mt-1 text-xl font-mono font-bold text-slate-900 dark:text-white tabular-nums">
+                {bankSpecs.maxDischargeAmps}A{' '}
+                <span className="text-xs font-normal text-slate-500 dark:text-slate-400">
+                  · {bankSpecs.totalWeightLbs.toLocaleString()} lbs
+                </span>
+              </div>
+              <div className="mt-1 text-xs text-slate-500 dark:text-slate-400 font-mono">
+                300A Inv Breaker · 10–12 Nm
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Step-by-Step Guide & Interactive Wiring Diagrams */}
+        <section id="step-by-step" className="py-10 border-t border-slate-200 dark:border-slate-800">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+            <div>
+              <div className="text-xs font-mono text-slate-500 dark:text-slate-400 mb-2">
+                6-Stage Commissioning Workflow · Persistent Checklist
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white tracking-tight text-balance">
+                Step-by-Step Installation &amp; Interactive Wiring Diagrams
+              </h2>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={activeStepIndex === 0}
+                onClick={() => goToStep(INSTALL_STEPS[activeStepIndex - 1].id)}
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap cursor-pointer"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+                <span>Previous</span>
+              </button>
+              <button
+                type="button"
+                disabled={activeStepIndex === INSTALL_STEPS.length - 1}
+                onClick={() => goToStep(INSTALL_STEPS[activeStepIndex + 1].id)}
+                className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap cursor-pointer"
+              >
+                <span>Next Step</span>
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Step Selector Tab Strip */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 mb-6">
+            {INSTALL_STEPS.map((step) => {
+              const isActive = step.id === activeStepId;
+              const doneInStep = step.checklist.filter((c) => Boolean(checkedItems[c.id])).length;
+              const stepDone = doneInStep === step.checklist.length;
+              return (
+                <button
+                  key={step.id}
+                  type="button"
+                  onClick={() => goToStep(step.id)}
+                  className={`text-left p-3 rounded-xl border transition-colors cursor-pointer ${
+                    isActive
+                      ? 'bg-slate-900 dark:bg-blue-600 text-white border-slate-900 dark:border-blue-600'
+                      : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <span
+                      className={`text-xs font-mono font-semibold tabular-nums ${
+                        isActive ? 'text-blue-200' : 'text-slate-500 dark:text-slate-400'
+                      }`}
+                    >
+                      Step {step.number}
+                    </span>
+                    <span
+                      className={`text-[11px] font-mono tabular-nums inline-flex items-center gap-0.5 ${
+                        stepDone
+                          ? isActive
+                            ? 'text-emerald-300 font-semibold'
+                            : 'text-emerald-600 dark:text-emerald-400 font-semibold'
+                          : isActive
+                          ? 'text-slate-300'
+                          : 'text-slate-400 dark:text-slate-500'
+                      }`}
+                    >
+                      {stepDone && <Check className="w-3 h-3" />}
+                      {doneInStep}/{step.checklist.length}
+                    </span>
+                  </div>
+                  <div className="text-xs font-semibold truncate">{step.shortTitle}</div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Two-Zone Workbench: Interactive Schematic (Left) + Step Verification Deck (Right) */}
+          <div id="wiring-diagrams" className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Main Schematic Viewport */}
+            <div className="lg:col-span-8">
+              <WiringDiagramStage
+                activeStep={activeStepId}
+                bankSpecs={bankSpecs}
+                layers={layers}
+                onToggleLayer={handleToggleLayer}
+                onResetLayers={handleResetLayers}
+              />
+            </div>
+
+            {/* Right Step Details & Persistent Checklist */}
+            <div className="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-col gap-5">
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono mb-1.5">
+                  <span className="text-blue-600 dark:text-blue-400 font-semibold">
+                    Step {activeStep.number} of 06
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400">
+                    <Clock className="w-3 h-3" />
+                    {activeStep.estimatedTime}
+                  </span>
+                </div>
+                <h3 className="text-lg font-semibold text-slate-900 dark:text-white leading-snug">
+                  {activeStep.title}
+                </h3>
+                <p className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  {activeStep.summary}
+                </p>
+
+                {/* Required Tools */}
+                <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-start gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                  <Wrench className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+                  <span>
+                    <strong className="text-slate-700 dark:text-slate-300">Tools: </strong>
+                    {activeStep.toolsRequired.join(' · ')}
+                  </span>
+                </div>
+              </div>
+
+              {/* Key Step Parameters */}
+              <div className="grid grid-cols-2 gap-2.5">
+                {activeStep.keySpecs.map((spec) => (
+                  <div
+                    key={spec.label}
+                    className="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-lg p-2.5"
+                  >
+                    <div className="text-[11px] text-slate-500 dark:text-slate-400">{spec.label}</div>
+                    <div className="text-xs font-mono font-semibold text-slate-900 dark:text-slate-100 mt-0.5 tabular-nums">
+                      {spec.value}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Interactive Step Checklist */}
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-2.5">
+                  <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                    Field Verification Checklist
+                  </span>
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={toggleAllInCurrentStep}
+                      className="text-[11px] font-medium text-blue-600 dark:text-blue-400 hover:underline underline-offset-2 cursor-pointer"
+                    >
+                      {isCurrentStepComplete ? 'Uncheck Step' : 'Check Step'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={resetChecklist}
+                      className="inline-flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      <span>Reset All</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  {activeStep.checklist.map((item) => {
+                    const checked = Boolean(checkedItems[item.id]);
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => toggleCheckItem(item.id)}
+                        className={`w-full text-left p-2.5 rounded-lg border transition-colors flex items-start gap-2.5 cursor-pointer ${
+                          checked
+                            ? 'bg-emerald-50/70 dark:bg-emerald-950/35 border-emerald-200 dark:border-emerald-800 text-emerald-950 dark:text-emerald-200'
+                            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                        }`}
+                      >
+                        {checked ? (
+                          <CheckSquare className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                        ) : (
+                          <Square className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
+                        )}
+                        <span className="text-xs leading-relaxed">
+                          {item.critical && !checked && (
+                            <span className="font-mono font-semibold text-red-700 dark:text-red-400 mr-1">
+                              [CRITICAL]
+                            </span>
+                          )}
+                          {item.text}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Step Safety Note */}
+              <div className="p-3 rounded-lg bg-red-50/80 dark:bg-red-950/40 border border-red-200 dark:border-red-900/70 text-xs text-red-950 dark:text-red-200 leading-relaxed flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-semibold">Safety Lockout: </span>
+                  {activeStep.safetyWarning}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* BMS DIP Switches, Interactive Front Panel Photo & RJ45 Pinout Verifier */}
+        <BmsDipConfigurator />
+
+        {/* Interactive Power-Up Sequence Drill, DC Voltage Drop & Runtime Estimator */}
+        <FieldEngineeringTools bankSpecs={bankSpecs} />
+
+        {/* Inverter LCD Settings Matrix, Cold-Weather PV Checker & Fault Triage */}
+        <InverterSettingsMatrix bankSpecs={bankSpecs} />
+      </main>
+
+      <footer className="border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 py-6 mt-8">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+          <span>
+            RuiXU Sunon12 (12 kW Split-Phase) &amp; RX-LFP48100H (51.2V 100Ah Self-Heating) Technical Install Reference
+          </span>
+          <span>
+            Verify NEC 690 / 706 compliance, torque specs, and faceplate pinout decals prior to energizing.
+          </span>
+        </div>
+      </footer>
+    </div>
+  );
+}
