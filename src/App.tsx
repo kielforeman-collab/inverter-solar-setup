@@ -510,7 +510,7 @@ export default function App() {
                 </span>
               </div>
               <div className="mt-1 text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-mono">
-                {inverter.battBreakerLabel} · 10–12 Nm
+                {inverter.battBreakerLabel} · {inverter.battLugTorqueLabel}
               </div>
             </div>
           </div>

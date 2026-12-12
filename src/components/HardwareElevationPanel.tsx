@@ -47,8 +47,8 @@ export const HardwareElevationPanel: React.FC<HardwareElevationPanelProps> = ({
         '× packs).',
     },
     'pv-switch': {
-      title: 'Integrated Rotary DC PV Disconnect Switch',
-      rating: `${inverter.maxPvVoc} Vdc Max Voc · ${inverter.mpptCurrentLabel} (${inverter.maxPvKw} kW Max)`,
+      title: 'DC PV Disconnect Switch',
+      rating: `${inverter.maxPvVoc} Vdc ${inverter.id === 'eg4-12000xp' ? 'Design Ceiling (500V abs max)' : 'Max Voc'} · ${inverter.mpptCurrentLabel} (${inverter.maxPvKw} kW Max)`,
       detail:
         `Rotate OFF before landing or servicing PV strings (${inverter.mpptCount}× MPPT). Leave OFF during commissioning until ${inverter.bmsProtocolShort} closed-loop handshake succeeds.`,
     },
@@ -56,7 +56,7 @@ export const HardwareElevationPanel: React.FC<HardwareElevationPanelProps> = ({
       title: `${inverter.shortName} Lower Breaker & Wiring Compartment`,
       rating: `${inverter.battBreakerLabel} · ${inverter.gridBreakerLabel} · ${inverter.genSmartLabel}`,
       detail:
-        `Lower wiring bay houses DC battery lugs (10–12 Nm), ${inverter.mpptCount}-MPPT PV inputs, CAN/RS485 BMS port, and 120V/240V split-phase L1/L2/N/PE AC terminals.`,
+        `Lower wiring bay houses DC battery lugs (${inverter.battLugTorqueLabel}), ${inverter.mpptCount}-MPPT PV inputs, CAN/RS485 BMS port, and 120V/240V split-phase L1/L2/N/PE AC terminals.`,
     },
     'dc-busbars': {
       title: 'RX6075177 Pre-Installed Vertical Copper Busbars',

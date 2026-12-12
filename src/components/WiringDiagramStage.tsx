@@ -71,7 +71,7 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
       layer: 'dcPower',
       conductor: bankSpecs.recommendedBusAwg,
       protection: bankSpecs.busFuseRating,
-      torqueOrPinout: '10–12 Nm (M8 Copper Lugs)',
+      torqueOrPinout: `${inverter.battLugTorqueLabel} (inverter battery lugs)`,
       safetyNote:
         'Use diagonal take-off (+ from Pack #1 top of left busbar, − from bottom pack on right busbar) so every module shares current equally.',
     },
@@ -81,7 +81,7 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
       layer: 'dcPower',
       conductor: bankSpecs.perModuleLeadAwg,
       protection: '300A Factory Copper Busbar · 125A Lead',
-      torqueOrPinout: '10 Nm M8 Studs · Identical Lengths',
+      torqueOrPinout: 'M8 Studs (cabinet stud torque not in manual — verify) · Identical Lengths',
       safetyNote:
         'Land equal-length red (+) quick-lock cables to the left copper busbar and equal-length black (−) cables to the right copper busbar; reinstall clear polycarbonate shields.',
     },
@@ -102,7 +102,7 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
       protection: inverter.bmsProtocolShort,
       torqueOrPinout: 'Master C-DOWN → Slave C-UP (#2–#10)',
       safetyNote:
-        'Power down the entire RX6075177 rack before changing red ADD DIP switches. Boot Slave packs (#2–#10) first, then Master Pack #1.',
+        'Power down the entire RX6075177 rack before changing red ADD DIP switches. Generic boot guidance (not manufacturer procedure): Slave packs (#2–#10) first, then Master Pack #1.',
     },
     'pv-strings': {
       id: 'pv-strings',
@@ -110,8 +110,8 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
       layer: 'solarPv',
       conductor: '10 AWG PV Wire (Double-Insulated)',
       protection: '600V DC Isolator + Type 2 SPD',
-      torqueOrPinout: `${inverter.mpptWindowV} · ${inverter.maxPvVoc}V Max Voc · ${inverter.mpptCurrentLabel}`,
-      safetyNote: `${inverter.pvBlockNote} Confirm winter cold Voc stays strictly < ${inverter.maxPvVoc} Vdc.`,
+      torqueOrPinout: `${inverter.mpptWindowV} · ${inverter.maxPvVoc}V ${inverter.id === 'eg4-12000xp' ? 'Design Ceiling' : 'Max Voc'} · ${inverter.mpptCurrentLabel}`,
+      safetyNote: `${inverter.pvBlockNote} Confirm winter cold Voc stays strictly < ${inverter.maxPvVoc} Vdc${inverter.id === 'eg4-12000xp' ? ' (480V design ceiling; 500V absolute max)' : ''}.`,
     },
     'ac-grid-load': {
       id: 'ac-grid-load',
@@ -207,7 +207,7 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
           { text: `CHG: 0A`, color: 'fill-sky-300' },
         ]
       : [
-          { text: 'Li-BMS PYL', color: 'fill-emerald-400' },
+          { text: inverter.bmsProtocolShort, color: 'fill-emerald-400' },
           { text: `MAX ${bankSpecs.recommendedChargeAmps}A`, color: 'fill-slate-200' },
           { text: `${bankSpecs.nominalKwh}kWh`, color: 'fill-sky-300' },
         ];
@@ -539,7 +539,7 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
                   BATT+ / BATT−
                 </text>
                 <text x="146" y="440" textAnchor="middle" className="fill-slate-400 text-[8.5px] font-mono">
-                  M8 · 10–12 Nm
+                  {inverter.id === 'eg4-12000xp' ? '22.6/28.2 Nm' : inverter.battLugTorqueLabel}
                 </text>
 
                 <rect x="212" y="358" width="116" height="94" rx="4" fill="#0F172A" stroke="#475569" />
@@ -1129,7 +1129,7 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
               {bankSpecs.recommendedBusAwg.split(' or ')[0]}
             </text>
             <text x="454" y="366" textAnchor="middle" className="fill-red-700 dark:fill-red-400 text-[9px] font-mono font-semibold">
-              300A Busbar · 10–12 Nm
+              300A Busbar
             </text>
             <text x="454" y="377" textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[8.5px] font-mono">
               25×3 mm Copper Bars

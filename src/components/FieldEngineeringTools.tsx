@@ -112,7 +112,7 @@ export const FieldEngineeringTools: React.FC<FieldEngineeringToolsProps> = ({
               </h3>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-              Click each breaker in exact commissioning order to verify safe startup telemetry. Out-of-order switching triggers an interlock warning.
+              Generic commissioning guidance, not a manufacturer-specified procedure. Click each breaker in order to verify safe startup telemetry. Out-of-order switching triggers an interlock warning.
             </p>
           </div>
 

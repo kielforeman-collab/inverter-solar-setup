@@ -30,6 +30,7 @@ export interface InverterProfile {
   minPacksForFullPower: number;
   idleDrawW: number;
   battBreakerLabel: string;
+  battLugTorqueLabel: string;
   gridBreakerLabel: string;
   loadBreakerLabel: string;
   genSmartLabel: string;
@@ -53,7 +54,7 @@ export const INVERTER_PROFILES: InverterProfile[] = [
     tagline: '12 kW Off-Grid Split-Phase · Dual 32A MPPT (500V)',
     topology: 'Off-Grid Split-Phase',
     enclosure: 'IP20 (Indoor)',
-    certifications: 'UL1741 SA',
+    certifications: 'UL 1741 · FCC Part 15 Class B',
     dimensionsIn: '30.91" × 19.09" × 6.33"',
     heightCallout: '30.91" (785 mm)',
     widthCallout: '19.09" (485 mm) · 84.9 lbs',
@@ -67,24 +68,25 @@ export const INVERTER_PROFILES: InverterProfile[] = [
     cautionPvVoc: 460,
     minMpptStartV: 120,
     maxMpptCurrentA: 32,
-    maxMpptIscA: 32,
-    mpptCurrentLabel: '32A / 32A (2× MPPT)',
+    maxMpptIscA: 50,
+    mpptCurrentLabel: '32A operating / 50A Isc (2× MPPT)',
     maxChargeAmps: 250,
-    maxDischargeAmps: 250,
+    maxDischargeAmps: 272,
     maxGridChargeAmps: 160,
     minPacksForFullPower: 3,
     idleDrawW: 95,
     battBreakerLabel: '300A Bonded Internal',
+    battLugTorqueLabel: '9 Nm',
     gridBreakerLabel: '63A Internal Grid',
     loadBreakerLabel: '125A Main Load',
-    genSmartLabel: '60A Gen · 60A Smart Load',
-    acConductorSpec: '6 AWG Copper (75°C/90°C)',
+    genSmartLabel: '63A Gen / 63A Smart breakers (60A continuous)',
+    acConductorSpec: 'GRID 2/0 AWG · LOAD 1 AWG · GEN/Smart 6 AWG Copper',
     pvBlockNote: 'Land PV1 on the orange terminal block and PV2 on the green terminal block inside Sunon12.',
-    bmsProtocolLabel: 'Pylon CAN (PYL)',
-    bmsProtocolShort: 'Lithium (PYL)',
+    bmsProtocolLabel: 'Pylon-CAN (Battery Type LF16, BMS Select BMS-CAN)',
+    bmsProtocolShort: 'LF16 + BMS-CAN + Pylon-CAN',
     bmsDipNote: 'Master Pack #1 ADD DIP 5-6-7 = 0-1-0 (OFF-ON-OFF) for Pylon CAN 500 kbps.',
     commFaultCode: 'Error 49',
-    monitoringApp: 'Elekeeper Mobile App',
+    monitoringApp: 'SolarMan Mobile App',
     hasPhotoRender: true,
     chassisAccent: '#2563EB',
   },
@@ -99,25 +101,26 @@ export const INVERTER_PROFILES: InverterProfile[] = [
     certifications: 'UL1741 SB · IEEE 1547',
     dimensionsIn: '31.9" × 18.5" × 9.7"',
     heightCallout: '31.9" (810 mm)',
-    widthCallout: '18.5" (470 mm) · 110.2 lbs',
-    weightLbs: 110.2,
+    widthCallout: '18.5" (470 mm) · 105.8 lbs',
+    weightLbs: 105.82,
     continuousKw: 11.4,
     surgeLabel: '17.1 kVA (10s)',
     maxPvKw: 17.1,
     mpptCount: 4,
-    mpptWindowV: '90–550 Vdc',
+    mpptWindowV: '90–510 Vdc',
     maxPvVoc: 600,
     cautionPvVoc: 550,
-    minMpptStartV: 120,
+    minMpptStartV: 100,
     maxMpptCurrentA: 16,
     maxMpptIscA: 19.2,
     mpptCurrentLabel: '4× 16A (19.2A Isc)',
-    maxChargeAmps: 240,
+    maxChargeAmps: 228,
     maxDischargeAmps: 228,
-    maxGridChargeAmps: 200,
+    maxGridChargeAmps: 228,
     minPacksForFullPower: 3,
-    idleDrawW: 70,
+    idleDrawW: 35, // manual standby consumption <35 W
     battBreakerLabel: '300A Integrated Bonded',
+    battLugTorqueLabel: '9 Nm',
     gridBreakerLabel: '200A Transfer Relay',
     loadBreakerLabel: '200A Whole-Home Pass-Through',
     genSmartLabel: '11.4 kW Gen / AC-Coupling',
@@ -127,7 +130,7 @@ export const INVERTER_PROFILES: InverterProfile[] = [
     bmsProtocolShort: 'Lithium (PYL / RUiXU)',
     bmsDipNote: 'Master Pack #1 ADD DIP 5-6-7 = 0-1-0 (OFF-ON-OFF) for Pylon/RUiXU CAN 500 kbps.',
     commFaultCode: 'BMS Comm Loss',
-    monitoringApp: 'RUiXU / Solarman App',
+    monitoringApp: 'Elekeeper Mobile App',
     hasPhotoRender: false,
     chassisAccent: '#0EA5E9',
   },
@@ -151,7 +154,7 @@ export const INVERTER_PROFILES: InverterProfile[] = [
     mpptWindowV: '120–500 Vdc',
     maxPvVoc: 600,
     cautionPvVoc: 550,
-    minMpptStartV: 120,
+    minMpptStartV: 100,
     maxMpptCurrentA: 25,
     maxMpptIscA: 31,
     mpptCurrentLabel: '25A / 25A (31A Isc)',
@@ -161,15 +164,16 @@ export const INVERTER_PROFILES: InverterProfile[] = [
     minPacksForFullPower: 2,
     idleDrawW: 55,
     battBreakerLabel: '200A DC Breaker / Disconnect',
+    battLugTorqueLabel: '17 Nm',
     gridBreakerLabel: '80A Grid Pass-Through',
-    loadBreakerLabel: '80A Backup Load Output',
+    loadBreakerLabel: '80A Passthrough · 33.3A Inverter Output',
     genSmartLabel: '80A Gen / Smart Load Port',
-    acConductorSpec: '4 AWG – 2 AWG Copper (80A)',
+    acConductorSpec: 'Max 4 AWG Copper (80A terminals)',
     pvBlockNote: 'Dual MPPTs accept up to 2 strings per tracker (25A usable / 31A Isc per MPPT, 600V max Voc).',
-    bmsProtocolLabel: 'Luxpower / Pylon CAN (Lithium 0/2)',
-    bmsProtocolShort: 'Lithium (LUX / PYL)',
-    bmsDipNote: 'Set RX-LFP48100H Master to Luxpower or Pylon CAN protocol and select matching Lithium brand in EG4 LCD.',
-    commFaultCode: 'W000 / BMS Fault',
+    bmsProtocolLabel: 'Pylon CAN (Lithium 2) / Luxpower CAN (Lithium 6)',
+    bmsProtocolShort: 'Lithium 2 (Pylon) / 6 (Luxpower)',
+    bmsDipNote: 'EG4 lithium brand: 0 = EG4, 2 = Pylon, 6 = Luxpower. Which protocol/DIP the RUiXU pack should present to an EG4 is unverified — confirm before commissioning.',
+    commFaultCode: 'BMS Comm Fault (code not in EG4 guide)',
     monitoringApp: 'EG4 Monitor Center',
     hasPhotoRender: false,
     chassisAccent: '#F59E0B',
@@ -179,10 +183,10 @@ export const INVERTER_PROFILES: InverterProfile[] = [
     brand: 'EG4',
     name: 'EG4 12000XP',
     shortName: 'EG4 12000XP',
-    tagline: '12 kW Off-Grid Split-Phase · Dual 35A MPPT (500V) · 100A Bypass',
+    tagline: '12 kW Off-Grid Split-Phase · Dual 35A MPPT (480V design / 500V abs max) · 100A Bypass',
     topology: 'Off-Grid Split-Phase',
     enclosure: 'IP20 (Indoor)',
-    certifications: 'UL1741 · UL9540',
+    certifications: 'UL1741 · FCC Part 15 Class B',
     dimensionsIn: '34.25" × 20.87" × 5.91"',
     heightCallout: '34.25" (870 mm)',
     widthCallout: '20.87" (530 mm) · 104.7 lbs',
@@ -192,9 +196,9 @@ export const INVERTER_PROFILES: InverterProfile[] = [
     maxPvKw: 24,
     mpptCount: 2,
     mpptWindowV: '120–385 Vdc',
-    maxPvVoc: 500,
+    maxPvVoc: 480,
     cautionPvVoc: 460,
-    minMpptStartV: 120,
+    minMpptStartV: 100,
     maxMpptCurrentA: 35,
     maxMpptIscA: 44,
     mpptCurrentLabel: '35A / 35A (44A Isc)',
@@ -204,14 +208,15 @@ export const INVERTER_PROFILES: InverterProfile[] = [
     minPacksForFullPower: 3,
     idleDrawW: 70,
     battBreakerLabel: '300A Integrated Breaker',
+    battLugTorqueLabel: '22.6 Nm (2× 2/0) / 28.2 Nm (1× 4/0)',
     gridBreakerLabel: '100A Grid Bypass',
-    loadBreakerLabel: '100A Load Output',
-    genSmartLabel: '90A Gen · 62.5A Smart / AC-Couple',
+    loadBreakerLabel: '100A Bypass · 50A Inverter Output',
+    genSmartLabel: '62.5A Gen continuous (90A bypass) · 63A Smart',
     acConductorSpec: '3 AWG Min (Grid/Load) · 6 AWG Smart',
-    pvBlockNote: 'Dual 35A MPPTs (44A Isc) accept 2 strings per tracker up to 24 kW usable PV; keep cold Voc < 500V.',
-    bmsProtocolLabel: 'Luxpower / Pylon CAN (Lithium 0/2)',
-    bmsProtocolShort: 'Lithium (LUX / PYL)',
-    bmsDipNote: 'Set RX-LFP48100H Master to Luxpower or Pylon CAN protocol and select matching Lithium brand in EG4 LCD.',
+    pvBlockNote: 'Dual 35A MPPTs (44A Isc) accept 2 strings per tracker up to 24 kW usable PV; size strings to the 480V DC input range (EG4 table also lists 500V absolute max — warranty void above 500V).',
+    bmsProtocolLabel: 'Pylon CAN (Lithium 2) / Luxpower CAN (Lithium 6)',
+    bmsProtocolShort: 'Lithium 2 (Pylon) / 6 (Luxpower)',
+    bmsDipNote: 'EG4 lithium brand: 0 = EG4, 2 = Pylon, 6 = Luxpower. Which protocol/DIP the RUiXU pack should present to an EG4 is unverified — confirm before commissioning.',
     commFaultCode: 'W000 / BMS Fault',
     monitoringApp: 'EG4 Monitor Center',
     hasPhotoRender: false,
@@ -272,12 +277,12 @@ export function calculateBankSpecs(
     busFuseRating = `125A Pack Lead · ${breakerShort} Breaker`;
   }
 
-  const heaterDrawMinW = count * 250;
+  const heaterDrawMinW = count * 480;
   const heaterDrawMaxW = count * 480;
-  const heaterDrawRange = `${heaterDrawMinW.toLocaleString()}W – ${heaterDrawMaxW.toLocaleString()}W`;
+  const heaterDrawRange = `${heaterDrawMaxW.toLocaleString()}W (480W/pack)`;
 
-  // Empty RUiXU RX6075177 10-slot wheeled cabinet ~165 lbs; each RX-LFP48100H is 103.6 lbs (47 kg)
-  const totalWeightLbs = Math.round(165 + count * 103.6);
+  // Empty RUiXU RX6075177 cabinet approx. 330.7 lbs (dealer-cited RUiXU spec, approximate); each RX-LFP48100H is 103.6 lbs (47 kg)
+  const totalWeightLbs = Math.round(330.7 + count * 103.6);
   // Footprint: 23.6" x 29.5" = 4.83 sq ft
   const floorLoadPsf = Math.round(totalWeightLbs / 4.83);
 
@@ -377,7 +382,7 @@ export function getInstallSteps(inverter: InverterProfile): InstallStep[] {
         },
       ],
       safetyWarning:
-        'Fully populated with 10× RX-LFP48100H modules (103.6 lbs each), the RX6075177 wheeled cabinet weighs ~1,201 lbs (~249 lbs/sq ft)—verify floor load capacity and lock casters before wiring.',
+        'Fully populated with 10× RX-LFP48100H modules (103.6 lbs each), the RX6075177 wheeled cabinet weighs approx. ~1,367 lbs (~283 lbs/sq ft, empty cabinet approx. 330.7 lbs per dealer-cited spec)—verify floor load capacity and lock casters before wiring.',
     },
     {
       id: 'dc-bus',
@@ -385,12 +390,12 @@ export function getInstallSteps(inverter: InverterProfile): InstallStep[] {
       title: 'Grounding & RX6075177 Copper Busbars',
       shortTitle: 'DC Bus & Ground',
       estimatedTime: '45–75 min',
-      toolsRequired: ['Insulated 13mm Socket', 'Torque Wrench (10–12 Nm)', 'Digital Multimeter'],
+      toolsRequired: ['Insulated 13mm Socket', `Torque Wrench (${inverter.battLugTorqueLabel})`, 'Digital Multimeter'],
       summary: `Connect each RX-LFP48100H module’s red (+) and black (−) quick-lock leads to the RX6075177 cabinet’s pre-installed vertical 25×3 mm copper busbars (300A rated), then run main DC cables from top (+) and bottom (−) take-offs to ${inverter.shortName}.`,
       keySpecs: [
         { label: 'Factory Busbars', value: '25×3 mm Copper (300A Rated)' },
         { label: 'Inverter DC Breaker', value: inverter.battBreakerLabel },
-        { label: 'Terminal Torque', value: '10–12 Nm (M8 Studs)' },
+        { label: 'Inverter Battery Lug Torque', value: inverter.battLugTorqueLabel },
         { label: 'Busbar Protection', value: 'Clear Polycarbonate Shields' },
       ],
       checklist: [
@@ -409,7 +414,7 @@ export function getInstallSteps(inverter: InverterProfile): InstallStep[] {
         },
         {
           id: 'dc-4',
-          text: `Verify DC polarity with a multimeter before landing main diagonal take-off cables onto ${inverter.shortName} BATT+ and BATT− lugs (10–12 Nm).`,
+          text: `Verify DC polarity with a multimeter before landing main diagonal take-off cables onto ${inverter.shortName} BATT+ and BATT− lugs (torque ${inverter.battLugTorqueLabel}).`,
           critical: true,
         },
       ],
@@ -462,7 +467,7 @@ export function getInstallSteps(inverter: InverterProfile): InstallStep[] {
       toolsRequired: ['MC4 Crimper & Spanner', '600V+ CAT III Multimeter', '10 AWG PV Wire'],
       summary: `Connect up to ${inverter.maxPvKw} kW of solar PV across ${inverter.mpptCount} independent MPPT channels (${inverter.mpptCurrentLabel}) through an external 600V DC isolator and Type 2 DC SPD before landing at ${inverter.shortName} PV inputs.`,
       keySpecs: [
-        { label: 'Max PV Open Circuit', value: `${inverter.maxPvVoc} Vdc Hard Limit` },
+        { label: 'Max PV Open Circuit', value: inverter.id === 'eg4-12000xp' ? '480 Vdc Design Ceiling (500V abs max)' : `${inverter.maxPvVoc} Vdc Hard Limit` },
         { label: 'MPPT Operating Window', value: inverter.mpptWindowV },
         { label: 'Max Input Current', value: inverter.mpptCurrentLabel },
         { label: 'PV Conductor', value: '10 AWG PV Wire + 600V Isolator' },
@@ -486,7 +491,9 @@ export function getInstallSteps(inverter: InverterProfile): InstallStep[] {
           text: `${inverter.pvBlockNote} Never bridge PV+ or PV− to equipment ground.`,
         },
       ],
-      safetyWarning: `Exceeding ${inverter.maxPvVoc} Vdc Voc on cold sunny mornings permanently destroys ${inverter.shortName} MPPT input stages and voids warranty coverage.`,
+      safetyWarning: inverter.id === 'eg4-12000xp'
+        ? 'Size strings to EG4\'s 480 Vdc DC input range; EG4\'s table also lists 500 Vdc absolute max, with damage above 500 Vdc not covered under warranty.'
+        : `Exceeding ${inverter.maxPvVoc} Vdc Voc on cold sunny mornings permanently destroys ${inverter.shortName} MPPT input stages and voids warranty coverage.`,
     },
     {
       id: 'ac-split',
@@ -534,15 +541,15 @@ export function getInstallSteps(inverter: InverterProfile): InstallStep[] {
       toolsRequired: ['Digital Multimeter', inverter.monitoringApp, 'Infrared Thermometer'],
       summary: `Energize the 10-bay battery cabinet first, close the ${inverter.shortName} DC battery breaker (${inverter.battBreakerLabel}), verify closed-loop SOC without ${inverter.commFaultCode}, then switch on the PV disconnect and AC breakers.`,
       keySpecs: [
-        { label: 'Boot Order', value: 'Slaves → Master → DC Brk → PV → AC' },
+        { label: 'Boot Order (generic guidance)', value: 'Slaves → Master → DC Brk → PV → AC' },
         { label: 'Heater Start Temp', value: '≤ 5°C (41°F) w/ Charge ≥ 0.05C' },
         { label: 'Heater Stop Temp', value: '> 12°C (53.6°F) Auto Off' },
-        { label: 'Heater Power Draw', value: '250W – 480W per -H Pack' },
+        { label: 'Heater Power Draw', value: '480W per -H Pack' },
       ],
       checklist: [
         {
           id: 'com-1',
-          text: 'Switch ON Slave pack Power Rocker Switches (#2–#10) first, then Master Pack #1 switch and verify M/S + green RUN LEDs.',
+          text: 'Generic guidance (not a manufacturer-specified order): switch ON Slave pack Power Rocker Switches (#2–#10) first, then Master Pack #1, and check the M/S + RUN indicators.',
           critical: true,
         },
         {
@@ -560,7 +567,7 @@ export function getInstallSteps(inverter: InverterProfile): InstallStep[] {
         },
       ],
       safetyWarning:
-        'In freezing conditions (-20°C to 5°C), the RX-LFP48100H draws 250W–480W per pack from the charger to warm cells to >12°C before accepting full charge current.',
+        'In freezing conditions, the RX-LFP48100H draws 480W per pack from the charger to warm cells to >12°C before accepting full charge current.',
     },
   ];
 }
@@ -583,9 +590,11 @@ export function getLcdSettings(inverter: InverterProfile): LcdSettingRow[] {
     {
       parameter: 'Battery Type / Mode',
       category: 'bms',
-      closedLoopValue: 'Lithium (Li-BMS)',
-      openLoopValue: 'Lead-Acid / User-Defined (USE)',
-      notes: `Use Li-BMS whenever CAN/RS485 cable is connected between Master pack and ${inverter.shortName}.`,
+      closedLoopValue: inverter.id === 'sunon12' ? 'LF16 + BMS-CAN + Pylon-CAN' : 'Lithium (Li-BMS)',
+      openLoopValue: inverter.id === 'sunon12' ? 'User-Defined 56.0/54.6V (NOT LF16 preset)' : 'Lead-Acid / User-Defined (USE)',
+      notes: inverter.id === 'sunon12'
+        ? 'SUNON12 closed-loop: Battery Type LF16, BMS Select BMS-CAN, BMS Protocol Pylon-CAN (Version I cable, master DIP bit 6 ON only; do not cut pins 1–2). Open-loop trap: the LF16 non-communication preset defaults to 57.6V boost/float, above the pack 56.0V charge spec — use User-defined 56.0/54.6V instead.'
+        : `Use Li-BMS whenever CAN/RS485 cable is connected between Master pack and ${inverter.shortName}.`,
     },
     {
       parameter: 'BMS Protocol',
@@ -598,8 +607,10 @@ export function getLcdSettings(inverter: InverterProfile): LcdSettingRow[] {
       parameter: 'Bulk / Absorption Voltage',
       category: 'charging',
       closedLoopValue: 'BMS Controlled (56.0V)',
-      openLoopValue: '56.0 Vdc (Max 57.6V)',
-      notes: 'Closed-loop locks voltage fields to BMS telemetry; 56.0V prevents high-cell OVP spikes.',
+      openLoopValue: '56.0 Vdc',
+      notes: inverter.id === 'sunon12'
+        ? 'Pack charge spec is 56.0V. Do not use the SUNON12 LF16 non-communication preset (57.6V boost/float) open-loop.'
+        : 'Closed-loop locks voltage fields to BMS telemetry; 56.0V prevents high-cell OVP spikes.',
     },
     {
       parameter: 'Float Charge Voltage',
@@ -628,7 +639,9 @@ export function getLcdSettings(inverter: InverterProfile): LcdSettingRow[] {
       category: 'charging',
       closedLoopValue: `Calculated (≤ ${inverter.maxGridChargeAmps}A)`,
       openLoopValue: `Calculated (≤ ${inverter.maxGridChargeAmps}A)`,
-      notes: `Capped at ${inverter.shortName} ${inverter.maxGridChargeAmps}A AC charger limit or bank max charge current, whichever is lower.`,
+      notes: inverter.id === 'rx-12k'
+        ? 'RX-12K manual gives no separate grid-charge cap: 228A is the total max charge/discharge current (GEN input 47.5A / 11.4 kW).'
+        : `Capped at ${inverter.shortName} ${inverter.maxGridChargeAmps}A AC charger limit or bank max charge current, whichever is lower.`,
       dynamicField: 'gridChargeCurrent',
     },
     {
@@ -641,9 +654,11 @@ export function getLcdSettings(inverter: InverterProfile): LcdSettingRow[] {
     {
       parameter: 'Smart Load Output',
       category: 'ac-aux',
-      closedLoopValue: 'ON ≥ 85% SOC · OFF ≤ 60%',
-      openLoopValue: 'ON ≥ 53.8V · OFF ≤ 51.6V',
-      notes: `Diverts excess PV (${inverter.genSmartLabel}) to water heaters, EVSE, or shop loads when bank is nearly full.`,
+      closedLoopValue: inverter.id === 'sunon12' ? 'Factory ON ≥ 85% · OFF ≤ 20% SOC' : 'ON ≥ 85% SOC · OFF ≤ 60%',
+      openLoopValue: inverter.id === 'sunon12' ? 'Factory ON ≥ 52V · OFF ≤ 50V' : 'ON ≥ 53.8V · OFF ≤ 51.6V',
+      notes: inverter.id === 'sunon12'
+        ? `SUNON12 factory defaults shown. Recommendation (not a factory default): OFF ≤ 60% SOC / 51.6V to keep more reserve. Diverts excess PV (${inverter.genSmartLabel}) to water heaters, EVSE, or shop loads.`
+        : `Diverts excess PV (${inverter.genSmartLabel}) to water heaters, EVSE, or shop loads when bank is nearly full.`,
     },
   ];
 }
@@ -670,41 +685,41 @@ export function getFaultCodes(inverter: InverterProfile): FaultCodeItem[] {
       fix: `Verify Master DIP protocol (${inverter.bmsProtocolShort}), move cable to Master C-UP port, confirm Pin 4 (CAN-H) & Pin 5 (CAN-L) continuity, and reboot stack.`,
     },
     {
-      code: 'Cold Lockout',
+      code: 'Generic: Cold Lockout',
       severity: 'info',
-      title: 'Low-Temp Charge Pause (< 0°C)',
+      title: 'Low-Temp Charge Pause (< 0°C) — generic guidance, not a displayed code',
       cause: 'Internal cell temperature is below freezing; BMS blocks cell charging while activating internal -H pads.',
       meterCheck: 'Clamp DC bus while PV/Grid is active: expect 5A–9.5A per pack feeding heaters while LCD reports 0A net cell charge.',
-      fix: 'Keep PV or Grid charge source active (≥ 0.05C / ~5A per pack). Heater draws 250–480W/pack until cells warm past 12°C, then charging resumes automatically.',
+      fix: 'Keep PV or Grid charge source active (≥ 0.05C / ~5A per pack). Heater draws 480W/pack until cells warm past 12°C, then charging resumes automatically.',
     },
     {
-      code: 'OVP / Cell High',
+      code: 'Generic: OVP / Cell High',
       severity: 'warning',
-      title: 'High Battery Voltage Trip (> 57.6V)',
+      title: 'High Battery Voltage Trip — generic guidance, not a displayed code',
       cause: 'Open-loop bulk voltage set too high (≥ 58.4V) or single unbalanced cell hitting 3.65V during bulk tail.',
       meterCheck: `Measure DC bus voltage at ${inverter.shortName} BATT+/BATT− lugs; compare against individual cell delta (> 50 mV indicates imbalance).`,
       fix: `Lower absorption to 55.6V–56.0V, allow top balancing at 55.2V for 2 hours, or enable closed-loop ${inverter.bmsProtocolShort} BMS control.`,
     },
     {
-      code: 'PV Over-Volt',
+      code: 'Generic: PV Over-Volt',
       severity: 'critical',
-      title: `MPPT DC Bus > ${inverter.maxPvVoc} Vdc`,
+      title: `MPPT DC Bus > ${inverter.maxPvVoc} Vdc — generic guidance, not a displayed code`,
       cause: `Too many solar panels wired in series; cold morning temperatures drove string Voc past ${inverter.maxPvVoc}V.`,
       meterCheck: 'Turn PV rotary switch OFF and measure open-circuit voltage at PV isolator input with CAT III 600V+ multimeter.',
       fix: `Open PV isolator immediately and split long strings into parallel strings or reduce panels per series string so cold Voc < ${inverter.maxPvVoc - 20}V.`,
     },
     {
-      code: 'BUS Imbalance',
+      code: 'Generic: BUS Imbalance',
       severity: 'warning',
-      title: 'Uneven Pack Current / SOC Drift',
+      title: 'Uneven Pack Current / SOC Drift — generic guidance, not a displayed code',
       cause: 'Unequal jumper cable lengths, loose busbar lug, or non-diagonal inverter main cable take-off.',
       meterCheck: 'Use a DC clamp meter on each pack’s positive lead under a 4 kW load; healthy packs share current within ±10%.',
-      fix: 'Verify diagonal take-off (+ from top of busbar, − from bottom), verify equal-length leads, and re-torque all M8 lugs to 10–12 Nm.',
+      fix: `Verify diagonal take-off (+ from top of busbar, − from bottom), verify equal-length leads, and re-torque inverter battery lugs to ${inverter.battLugTorqueLabel} (cabinet busbar stud torque not in manual — verify).`,
     },
     {
-      code: 'N-G Fault',
+      code: 'Generic: N-G Fault',
       severity: 'critical',
-      title: 'GFCI Trip / Neutral-Ground Loop',
+      title: 'GFCI Trip / Neutral-Ground Loop — generic guidance, not a displayed code',
       cause: 'Second Neutral-to-Ground bonding screw left installed inside critical-loads subpanel while grid is connected.',
       meterCheck: 'With AC breakers OFF, verify single N-G bond exists at main service entrance only and subpanel neutral bar is isolated from chassis.',
       fix: 'Remove the green bonding screw/strap in the backup subpanel so neutral and equipment ground remain strictly separated downstream.',
@@ -728,18 +743,18 @@ export function getBootSequence(inverter: InverterProfile): BootSequenceStep[] {
     {
       id: 'boot-slaves',
       order: 1,
-      label: 'Switch ON Slave Packs (#2–#N)',
+      label: 'Switch ON Slave Packs (#2–#N) (generic guidance)',
       component: 'RX-LFP48100H Slaves',
-      detail: `Flip the front Power Rocker Switch to (I) on all Slave packs first while ${inverter.shortName} breakers remain OFF.`,
-      expectedFeedback: 'Green RUN LEDs flash; ALM stays off; packs enter standby.',
+      detail: `Generic practice, not a manufacturer-specified order: flip the front Power Rocker Switch to (I) on all Slave packs first while ${inverter.shortName} breakers remain OFF.`,
+      expectedFeedback: 'Check RUN/ALM indicators per pack documentation (LED semantics not verified against a manual).',
     },
     {
       id: 'boot-master',
       order: 2,
       label: 'Switch ON Master Pack (#1)',
       component: 'RX-LFP48100H Master',
-      detail: 'Flip Master Pack #1 Power Switch to (I). Wait 5 seconds for auto-addressing across the C-DOWN/C-UP chain.',
-      expectedFeedback: 'M/S indicator locks Master role; green RUN + SOC LEDs illuminate.',
+      detail: 'Flip Master Pack #1 Power Switch to (I) and allow the stack to initialise (no manufacturer auto-addressing wait time is specified).',
+      expectedFeedback: 'Check M/S, RUN and SOC indicators per pack documentation (semantics not verified against a manual).',
     },
     {
       id: 'boot-300a',
@@ -755,7 +770,7 @@ export function getBootSequence(inverter: InverterProfile): BootSequenceStep[] {
       label: `Verify ${inverter.bmsProtocolShort} & Live SOC %`,
       component: `${inverter.shortName} LCD Menu`,
       detail: `Set Battery Type = ${inverter.bmsProtocolShort}. Confirm real-time SOC %, total Ah capacity, and zero ${inverter.commFaultCode} faults. Reinstall wiring cover.`,
-      expectedFeedback: 'LCD displays live SOC %, BMS charge limit, and cell temperature.',
+      expectedFeedback: 'LCD displays live SOC % and BMS charge limit (cell-temperature display on the inverter LCD is not documented).',
     },
     {
       id: 'boot-pv',

@@ -139,7 +139,7 @@ export const InverterSettingsMatrix: React.FC<InverterSettingsMatrixProps> = ({
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
               }`}
             >
-              Closed-Loop (Pylon CAN)
+              Closed-Loop (CAN)
             </button>
             <button
               type="button"
@@ -248,7 +248,7 @@ export const InverterSettingsMatrix: React.FC<InverterSettingsMatrixProps> = ({
               </h3>
             </div>
             <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
-              {maxVocLimit}V Max · {maxIscLimit}A Isc/MPPT
+              {maxVocLimit}V {inverter.id === 'eg4-12000xp' ? 'Design Ceiling (500V abs max)' : 'Max'} · {maxIscLimit}A Isc/MPPT
             </span>
           </div>
 
@@ -567,7 +567,7 @@ export const InverterSettingsMatrix: React.FC<InverterSettingsMatrixProps> = ({
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-slate-700 dark:text-slate-300" />
             <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-              Commissioning Fault Code Triage &amp; Multimeter Checks
+              Commissioning Fault Triage &amp; Multimeter Checks (generic entries are guidance, not displayed codes)
             </h3>
           </div>
 
