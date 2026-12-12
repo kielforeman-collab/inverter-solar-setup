@@ -403,7 +403,9 @@ export default function App() {
                     </div>
                   </div>
                   <div className="col-span-2 sm:col-span-1 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-lg p-2.5">
-                    <div className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">LCD Charge Setting</div>
+                    <div className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">
+                      {inverter.id === 'rx-12k' ? 'App Charge Setting' : 'LCD Charge Setting'}
+                    </div>
                     <div className="font-mono font-semibold text-blue-700 dark:text-blue-400 tabular-nums mt-0.5">
                       {bankSpecs.recommendedChargeAmps}A Rec ({bankSpecs.maxChargeAmps}A Max)
                     </div>
