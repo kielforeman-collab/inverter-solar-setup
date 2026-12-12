@@ -151,7 +151,7 @@ export const PrintableChecklistModal: React.FC<PrintableChecklistModalProps> = (
       `- Battery Bank : ${bankSpecs.batteryCount}x RX-LFP48100H (${bankSpecs.nominalKwh} kWh nominal / ${bankSpecs.usableKwh} kWh usable)`
     );
     lines.push(`- DC Bus Wire  : ${bankSpecs.recommendedBusAwg}`);
-    lines.push(`- Busbar/Brkr  : ${bankSpecs.busFuseRating} | Torque: 10-12 Nm (M8)`);
+    lines.push(`- Busbar/Brkr  : ${bankSpecs.busFuseRating} | Inverter Lug Torque: ${inverter.battLugTorqueLabel}`);
     lines.push(
       `- Charge Amps  : ${bankSpecs.recommendedChargeAmps}A Recommended (${bankSpecs.maxChargeAmps}A Max) | Grid Max: ${bankSpecs.maxGridChargeAmps}A`
     );
@@ -181,13 +181,13 @@ export const PrintableChecklistModal: React.FC<PrintableChecklistModalProps> = (
       lines.push(`- ${row.parameter}: ${formatLcdValue(row, bankSpecs)}`);
     });
     lines.push('');
-    lines.push('6-STEP COLD-START POWER-UP ORDER');
+    lines.push('6-STEP COLD-START POWER-UP ORDER (generic guidance, not manufacturer procedure)');
     bootSequence.forEach((b) => {
       lines.push(`  ${b.order}. ${b.label} — ${b.expectedFeedback}`);
     });
     lines.push('');
     lines.push('FINAL SIGN-OFF');
-    lines.push('[ ] DC Polarity Verified   [ ] M8 Lugs 10-12 Nm   [ ] Single N-G Bond Verified');
+    lines.push(`[ ] DC Polarity Verified   [ ] Inverter Lugs ${inverter.battLugTorqueLabel}   [ ] Single N-G Bond Verified`);
     lines.push('Signature: ______________________________   Date: ______________');
 
     return lines.join('\n');
@@ -453,7 +453,7 @@ export const PrintableChecklistModal: React.FC<PrintableChecklistModalProps> = (
     <div class="spec-strip">
       <div><div class="meta-label">Recommended DC Wire</div><div class="meta-val mono">${escapeHtml(bankSpecs.recommendedBusAwg)}</div></div>
       <div><div class="meta-label">LCD Charge Setting</div><div class="meta-val mono">${bankSpecs.recommendedChargeAmps}A Rec (${bankSpecs.maxChargeAmps}A Max)</div></div>
-      <div><div class="meta-label">Busbar &amp; Torque</div><div class="meta-val mono">300A Cu · 10–12 Nm</div></div>
+      <div><div class="meta-label">Busbar &amp; Inverter Lug Torque</div><div class="meta-val mono">300A Cu · ${escapeHtml(inverter.battLugTorqueLabel)}</div></div>
       <div><div class="meta-label">Est. Cabinet Load</div><div class="meta-val mono">${bankSpecs.totalWeightLbs.toLocaleString()} lbs (${bankSpecs.floorLoadPsf} psf)</div></div>
     </div>
 
@@ -475,14 +475,14 @@ export const PrintableChecklistModal: React.FC<PrintableChecklistModalProps> = (
     </div>
 
     <div class="ref-section">
-      <h3>6-Step Cold-Start Energization Order</h3>
+      <h3>6-Step Cold-Start Energization Order (generic guidance, not manufacturer procedure)</h3>
       <ol class="boot-list">${bootHtml}</ol>
     </div>
 
     <div class="signoff">
       <div>
         <div class="sig-line"></div>
-        <div class="meta-label">Lead Installer Signature &amp; License # (Polarity, 10–12 Nm Torque &amp; Single N-G Bond Verified)</div>
+        <div class="meta-label">Lead Installer Signature &amp; License # (Polarity, ${escapeHtml(inverter.battLugTorqueLabel)} Inverter Lug Torque &amp; Single N-G Bond Verified)</div>
       </div>
       <div>
         <div class="sig-line"></div>
@@ -708,9 +708,9 @@ export const PrintableChecklistModal: React.FC<PrintableChecklistModalProps> = (
               </div>
             </div>
             <div>
-              <div className="text-[10px] font-mono uppercase text-slate-500">Busbar &amp; Torque</div>
+              <div className="text-[10px] font-mono uppercase text-slate-500">Busbar &amp; Inverter Lug Torque</div>
               <div className="font-mono font-semibold text-slate-900 mt-0.5">
-                300A Cu · 10–12 Nm
+                300A Cu · {inverter.battLugTorqueLabel}
               </div>
             </div>
             <div>
@@ -858,7 +858,7 @@ export const PrintableChecklistModal: React.FC<PrintableChecklistModalProps> = (
             <div className="sm:col-span-2">
               <div className="h-7 border-b border-slate-500" />
               <div className="text-[10px] font-mono uppercase text-slate-500 mt-1">
-                Lead Installer Signature (Polarity, 10–12 Nm M8 Torque &amp; Single N-G Bond Verified)
+                Lead Installer Signature (Polarity, {inverter.battLugTorqueLabel} Inverter Lug Torque &amp; Single N-G Bond Verified)
               </div>
             </div>
             <div>

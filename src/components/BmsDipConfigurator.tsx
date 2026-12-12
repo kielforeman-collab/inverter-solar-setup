@@ -77,7 +77,7 @@ const PANEL_HOTSPOTS: PanelHotspot[] = [
     yPercent: 77,
     role: 'BMS Protocol Selector (Bits 5-6-7)',
     detail:
-      'Only modify while powered OFF. Master Pack #1 = 0-1-0 (Bit 6 ON) for Pylon/Luxpower CAN. Leave all Slave packs (#2–#10) ALL OFF.',
+      'Only modify while powered OFF. Master Pack #1 = 0-1-0 (Bit 6 ON) for Pylon CAN (documented for SUNON12 pairing; RUiXU-pack-to-EG4 protocol/DIP unverified). Leave all Slave packs (#2–#10) ALL OFF.',
   },
   {
     id: 'status-leds',
@@ -107,7 +107,7 @@ const PANEL_HOTSPOTS: PanelHotspot[] = [
     yPercent: 81,
     role: 'BMS Wake / Shutdown Control',
     detail:
-      'Keep OFF (O) during all wiring and DIP changes. During boot, switch ON Slave packs (#2–#10) first, then switch ON Master Pack #1.',
+      'Keep OFF (O) during all wiring and DIP changes. Generic boot guidance (not manufacturer procedure): Slave packs (#2–#10) first, then Master Pack #1.',
   },
 ];
 
@@ -128,9 +128,11 @@ export const BmsDipConfigurator: React.FC<BmsDipConfiguratorProps> = ({ inverter
     if (patternKey === '0000010') {
       return {
         status: 'valid' as const,
-        badge: `${inverter.shortName} Recommended (Master)`,
+        badge: inverter.brand === 'EG4' ? `Unverified for ${inverter.shortName} (Master)` : `${inverter.shortName} Recommended (Master)`,
         title: `Master Pack #1 — ${inverter.bmsProtocolLabel} (0-1-0)`,
-        detail: `Bits 5-6-7 = OFF-ON-OFF. Optimal closed-loop CAN 500 kbps handshake for ${inverter.name} (Battery Type = ${inverter.bmsProtocolShort}). Press RST or power-cycle after setting.`,
+        detail: inverter.brand === 'EG4'
+          ? `Bits 5-6-7 = OFF-ON-OFF selects Pylon CAN on the pack. EG4 lithium brand numbers: 0 = EG4, 2 = Pylon, 6 = Luxpower. Whether the RUiXU pack should present Pylon or Luxpower protocol to an EG4 (and what DIP that takes) is unverified — confirm before commissioning.`
+          : `Bits 5-6-7 = OFF-ON-OFF. Closed-loop CAN 500 kbps handshake for ${inverter.name} (Battery Type = ${inverter.bmsProtocolShort}). Press RST or power-cycle after setting.`,
       };
     }
     if (patternKey === '0000000') {
@@ -139,7 +141,7 @@ export const BmsDipConfigurator: React.FC<BmsDipConfiguratorProps> = ({ inverter
         badge: 'Slave Default (#2–#10)',
         title: 'All Slave Packs (#2–#10) — Factory Default OFF',
         detail:
-          'Correct for every Slave battery in the 10-bay cabinet. Slave packs auto-address via C-DOWN → C-UP daisy-chain cables. Do NOT leave Master #1 all OFF.',
+          'Correct for every Slave battery in the 10-bay cabinet. Slave packs chain via C-DOWN → C-UP cables (auto-addressing behaviour not documented). Do NOT leave Master #1 all OFF.',
       };
     }
     if (patternKey === '0000001') {
