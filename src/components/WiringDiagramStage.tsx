@@ -629,7 +629,9 @@ export const WiringDiagramStage: React.FC<WiringDiagramStageProps> = ({
               600V DC Isolator + SPD
             </text>
             <text x="42" y="691" className="fill-slate-600 dark:fill-slate-400 text-[10px] font-mono">
-              {inverter.mpptCount}× {inverter.maxMpptCurrentA}A ({inverter.maxMpptIscA}A Isc)
+              {inverter.maxMpptIscA === inverter.maxMpptCurrentA
+                ? `${inverter.mpptCount}× ${inverter.maxMpptCurrentA}A Max per MPPT`
+                : `${inverter.mpptCount}× ${inverter.maxMpptCurrentA}A (${inverter.maxMpptIscA}A Isc)`}
             </text>
 
             {/* PV1 & PV2 Conductors rising into real Sunon12 bottom knockouts */}
