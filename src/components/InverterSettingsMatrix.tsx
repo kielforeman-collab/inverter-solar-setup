@@ -64,7 +64,8 @@ export const InverterSettingsMatrix: React.FC<InverterSettingsMatrixProps> = ({
 
   const maxVocLimit = inverter.maxPvVoc;
   const cautionVocLimit = inverter.cautionPvVoc;
-  const maxIscLimit = inverter.maxMpptIscA;
+  const hasSeparateIsc = inverter.maxMpptIscA !== undefined;
+  const maxIscLimit = inverter.maxMpptIscA ?? inverter.maxMpptCurrentA;
 
   const isOverMaxVoc = coldStringVoc >= maxVocLimit;
   const isNearCeiling = coldStringVoc >= cautionVocLimit && coldStringVoc < maxVocLimit;
@@ -255,7 +256,8 @@ export const InverterSettingsMatrix: React.FC<InverterSettingsMatrixProps> = ({
               </h3>
             </div>
             <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
-              {maxVocLimit}V {inverter.id === 'eg4-12000xp' ? 'Design Ceiling (500V abs max)' : 'Max'} · {maxIscLimit}A Isc/MPPT
+              {maxVocLimit}V {inverter.id === 'eg4-12000xp' ? 'Design Ceiling (500V abs max)' : 'Max'} ·{' '}
+              {hasSeparateIsc ? `${maxIscLimit}A Isc/MPPT` : `${inverter.maxMpptCurrentA}A max/MPPT`}
             </span>
           </div>
 
@@ -486,7 +488,11 @@ export const InverterSettingsMatrix: React.FC<InverterSettingsMatrixProps> = ({
                 <AlertTriangle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
                 <span>
                   <strong>MPPT CURRENT LIMIT EXCEEDED: </strong>
-                  {parallelStrings} parallel strings produce {totalMpptIsc}A Isc, exceeding {inverter.shortName}&apos;s {maxIscLimit}A per-MPPT Isc ceiling. Split across its {inverter.mpptCount} MPPT channels.
+                  {parallelStrings} parallel strings produce {totalMpptIsc}A Isc, exceeding {inverter.shortName}&apos;s{' '}
+                  {hasSeparateIsc
+                    ? `${maxIscLimit}A per-MPPT Isc ceiling`
+                    : `${inverter.maxMpptCurrentA}A per-MPPT max input rating (no separate Isc published)`}
+                  . Split across its {inverter.mpptCount} MPPT channels.
                 </span>
               </>
             ) : isNearCeiling ? (
@@ -510,7 +516,8 @@ export const InverterSettingsMatrix: React.FC<InverterSettingsMatrixProps> = ({
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                 <span>
                   <strong>SAFE MPPT ENVELOPE: </strong>
-                  Cold Voc ({coldStringVoc}V) stays safely under {maxVocLimit}V and {totalMpptIsc}A stays within {inverter.shortName}&apos;s {maxIscLimit}A/MPPT Isc rating.
+                  Cold Voc ({coldStringVoc}V) stays safely under {maxVocLimit}V and {totalMpptIsc}A stays within {inverter.shortName}&apos;s{' '}
+                  {hasSeparateIsc ? `${maxIscLimit}A/MPPT Isc rating` : `${inverter.maxMpptCurrentA}A/MPPT max input rating`}.
                 </span>
               </>
             )}

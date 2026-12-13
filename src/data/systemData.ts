@@ -22,7 +22,7 @@ export interface InverterProfile {
   cautionPvVoc: number;
   minMpptStartV: number;
   maxMpptCurrentA: number;
-  maxMpptIscA: number;
+  maxMpptIscA?: number;
   mpptCurrentLabel: string;
   maxChargeAmps: number;
   maxDischargeAmps: number;
@@ -66,10 +66,9 @@ export const INVERTER_PROFILES: InverterProfile[] = [
     mpptWindowV: '90–450 Vdc',
     maxPvVoc: 500,
     cautionPvVoc: 460,
-    minMpptStartV: 120,
+    minMpptStartV: 90,
     maxMpptCurrentA: 32,
-    maxMpptIscA: 32,
-    mpptCurrentLabel: '32A / 32A (2× MPPT)',
+    mpptCurrentLabel: '32A / 32A max input (2× MPPT)',
     maxChargeAmps: 250,
     maxDischargeAmps: 272,
     maxGridChargeAmps: 160,
@@ -646,9 +645,11 @@ export function getLcdSettings(inverter: InverterProfile): LcdSettingRow[] {
       category: 'charging',
       closedLoopValue: `Calculated (≤ ${inverter.maxGridChargeAmps}A)`,
       openLoopValue: `Calculated (≤ ${inverter.maxGridChargeAmps}A)`,
-      notes: inverter.id === 'rx-12k'
+      notes: inverter.id === 'sunon12'
+        ? 'Capped at Sunon12 160A Max. Grid/Generator Charging Current (datasheet) or bank max charge current, whichever is lower.'
+        : inverter.id === 'rx-12k'
         ? 'RX-12K manual gives no separate grid-charge cap: 228A is the total max charge/discharge current (GEN input 47.5A / 11.4 kW).'
-        : `Capped at ${inverter.shortName} ${inverter.maxGridChargeAmps}A AC charger limit or bank max charge current, whichever is lower.`,
+        : `${inverter.shortName} spec sheet gives no separate AC-charge amp cap: ${inverter.maxChargeAmps}A is the unified max charge/discharge current.`,
       dynamicField: 'gridChargeCurrent',
     },
     {
