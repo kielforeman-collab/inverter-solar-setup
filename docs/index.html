@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inverter &amp; Solar Install Guide — RUiXU Sunon12, RX-12K, EG4 12kPV &amp; 12000XP</title>
+<meta name="description" content="Graphical step-by-step installation guide, interactive wiring schematics, BMS DIP configurator, inverter settings matrix, and PV string verifier for RUiXU Sunon12, RUiXU RX-12K, EG4 12kPV, EG4 12000XP, and RX-LFP48100H batteries.">
+<style>
+  /* Spec-sheet direction: white ground, black ink, hairline rules,
+     mono-spaced labels, tabular numbers, one solar-amber accent.
+     No gradients, no rounded cards, no icon tiles. */
+  :root{
+    --paper:#ffffff;
+    --ink:#16150f;
+    --ink-2:#45443c;
+    --rule:#16150f;
+    --hair:#d8d6cc;
+    --amber:#f5a300;
+    --amber-ink:#8a5a00;   /* amber darkened for AA text on white */
+    --band:#16150f;
+    --band-ink:#f4f2ea;
+    --sans:"Helvetica Neue",Helvetica,Arial,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font:400 17px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  a{color:var(--ink)}
+  ::selection{background:var(--amber);color:var(--ink)}
+
+  .label{font:700 12px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+  /* Document header strip */
+  .docbar{border-bottom:2px solid var(--rule)}
+  .docbar .wrap{display:flex;justify-content:space-between;align-items:center;
+    gap:16px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
+  .docbar .label span{color:var(--amber-ink)}
+  .docbar a{font:700 12px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;
+    text-decoration:none;border-bottom:2px solid var(--amber);padding:6px 0}
+
+  /* Hero: asymmetric, left-aligned, ruled nameplate on the right */
+  .hero{padding:64px 0 0}
+  .hero-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:56px;align-items:start}
+  .kicker{color:var(--amber-ink);margin:0 0 20px}
+  h1{font-size:clamp(44px,7.2vw,84px);line-height:.98;font-weight:800;
+    letter-spacing:-.02em;text-transform:uppercase;margin:0 0 24px}
+  h1 .amber{color:var(--amber-ink)}
+  .sub{font-size:clamp(17px,2vw,20px);line-height:1.55;color:var(--ink-2);
+    max-width:34em;margin:0 0 36px}
+  .cta{display:flex;gap:0;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;min-height:52px;padding:14px 28px;
+    font:700 13px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;
+    text-decoration:none;border:2px solid var(--rule)}
+  .btn.primary{background:var(--amber);color:var(--ink)}
+  .btn.primary:hover{background:var(--ink);color:var(--amber)}
+  .btn.ghost{background:var(--paper);color:var(--ink);border-left:none}
+  .btn.ghost:hover{background:var(--ink);color:var(--paper)}
+
+  .nameplate{border:2px solid var(--rule)}
+  .nameplate h2{margin:0;padding:12px 16px;border-bottom:2px solid var(--rule);
+    font:700 12px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;
+    display:flex;justify-content:space-between}
+  .nameplate h2 span{color:var(--amber-ink)}
+  .nameplate dl{margin:0}
+  .nameplate .row{display:flex;justify-content:space-between;align-items:baseline;
+    gap:16px;padding:11px 16px;border-bottom:1px solid var(--hair)}
+  .nameplate .row:last-child{border-bottom:none}
+  .nameplate dt{font:400 12px/1.4 var(--mono);letter-spacing:.1em;
+    text-transform:uppercase;color:var(--ink-2)}
+  .nameplate dd{margin:0;font:700 16px/1.3 var(--mono);
+    font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+
+  /* Figure */
+  figure.diagram{margin:56px 0 0;border:2px solid var(--rule);padding:28px 28px 16px}
+  figure.diagram svg{width:100%;height:auto;display:block}
+  figcaption{border-top:1px solid var(--hair);margin-top:20px;padding-top:12px;
+    font:400 12px/1.5 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+  figcaption b{color:var(--amber-ink)}
+
+  /* Sections */
+  section{padding:72px 0 0}
+  .sec-head{display:flex;align-items:baseline;gap:20px;border-top:2px solid var(--rule);
+    padding-top:16px;margin-bottom:12px}
+  .sec-head .no{font:700 13px/1 var(--mono);color:var(--amber-ink)}
+  h2.title{font-size:clamp(28px,4vw,42px);line-height:1.05;font-weight:800;
+    letter-spacing:-.015em;text-transform:uppercase;margin:0}
+  .lede{color:var(--ink-2);max-width:44em;margin:0 0 36px;font-size:17px}
+  .lede strong{color:var(--ink)}
+
+  /* Hardware table: spec sheet, ruled rows, mono numerals */
+  .tablewrap{overflow-x:auto;border-top:2px solid var(--rule);border-bottom:2px solid var(--rule)}
+  .scrollhint{display:none;font:700 11px/1.4 var(--mono);letter-spacing:.12em;
+    text-transform:uppercase;color:var(--amber-ink);margin:0 0 8px}
+  table{width:100%;min-width:760px;border-collapse:collapse;font-size:15px}
+  th{font:700 11px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;
+    color:var(--ink-2);text-align:left;padding:12px 16px 10px 0;
+    border-bottom:1px solid var(--rule);white-space:nowrap}
+  td{padding:16px 16px 16px 0;border-bottom:1px solid var(--hair);
+    vertical-align:top;font-variant-numeric:tabular-nums}
+  tr:last-child td{border-bottom:none}
+  td.model{font-weight:800;font-size:17px;white-space:nowrap}
+  td.model small{display:block;font:400 11px/1.5 var(--mono);letter-spacing:.1em;
+    text-transform:uppercase;color:var(--ink-2);margin-top:2px}
+  td .unit{color:var(--ink-2);font-size:13px}
+  .note{display:flex;gap:16px;margin-top:20px;max-width:52em}
+  .note .mark{flex:0 0 auto;width:10px;height:10px;background:var(--amber);margin-top:7px}
+  .note p{margin:0;color:var(--ink-2)}
+  .note strong{color:var(--ink)}
+
+  /* Feature index: numbered ruled list, not cards */
+  .index{display:grid;grid-template-columns:1fr 1fr;column-gap:64px;
+    border-top:1px solid var(--hair)}
+  .index article{display:grid;grid-template-columns:52px 1fr;gap:8px;
+    padding:24px 0;border-bottom:1px solid var(--hair)}
+  .index .no{font:700 15px/1.4 var(--mono);color:var(--amber-ink);padding-top:3px}
+  .index h3{margin:0 0 6px;font-size:19px;font-weight:800;letter-spacing:-.01em}
+  .index h3 .tag{font:400 11px/1 var(--mono);letter-spacing:.12em;
+    text-transform:uppercase;color:var(--ink-2);margin-left:10px;vertical-align:2px}
+  .index p{margin:0;color:var(--ink-2);font-size:15.5px;max-width:36em}
+
+  /* Audit: text beside the source list */
+  .audit{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:56px;align-items:start}
+  .audit p{margin:0 0 18px;color:var(--ink-2);max-width:40em}
+  .audit p strong{color:var(--ink)}
+  .sources{border:2px solid var(--rule)}
+  .sources h3{margin:0;padding:12px 16px;border-bottom:2px solid var(--rule);
+    font:700 12px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase}
+  .sources ul{list-style:none;margin:0;padding:0}
+  .sources li{display:flex;justify-content:space-between;gap:16px;
+    padding:11px 16px;border-bottom:1px solid var(--hair);
+    font:400 13.5px/1.45 var(--mono)}
+  .sources li:last-child{border-bottom:none}
+  .sources li span{color:var(--amber-ink);font-weight:700;white-space:nowrap}
+
+  /* Procedure */
+  .procedure{display:grid;grid-template-columns:repeat(3,1fr);
+    border-top:2px solid var(--rule);border-bottom:2px solid var(--rule)}
+  .procedure article{padding:24px 28px 28px 0}
+  .procedure article + article{border-left:1px solid var(--hair);padding-left:28px}
+  .procedure .no{font:800 44px/1 var(--sans);letter-spacing:-.02em;color:var(--amber-ink)}
+  .procedure h3{margin:14px 0 6px;font-size:18px;font-weight:800}
+  .procedure p{margin:0;color:var(--ink-2);font-size:15.5px}
+
+  /* Safety band */
+  .safety{margin-top:72px;background:var(--band);color:var(--band-ink);
+    border-left:12px solid var(--amber)}
+  .safety .wrap{padding-top:40px;padding-bottom:44px}
+  .safety .label{color:var(--amber);margin:0 0 14px}
+  .safety h2{font-size:clamp(26px,3.6vw,38px);line-height:1.08;font-weight:800;
+    letter-spacing:-.015em;text-transform:uppercase;margin:0 0 16px;max-width:22em}
+  .safety p{margin:0;color:#cfccc0;max-width:46em}
+  .safety p strong{color:var(--band-ink)}
+
+  .closing{padding:56px 0 0;display:flex;justify-content:space-between;
+    align-items:center;gap:32px;flex-wrap:wrap}
+  .closing p{margin:0;font-size:20px;font-weight:800;letter-spacing:-.01em;max-width:24em}
+
+  footer{margin-top:64px;border-top:2px solid var(--rule)}
+  footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    padding-top:18px;padding-bottom:40px;
+    font:400 12px/1.6 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+  footer a{color:var(--ink);text-decoration:none;border-bottom:2px solid var(--amber)}
+
+  @media (max-width:860px){
+    .hero{padding-top:44px}
+    .hero-grid,.audit{grid-template-columns:1fr;gap:40px}
+    .index{grid-template-columns:1fr}
+    .procedure{grid-template-columns:1fr}
+    .procedure article{padding:22px 0}
+    .procedure article + article{border-left:none;border-top:1px solid var(--hair);padding-left:0}
+    section{padding-top:56px}
+    figure.diagram{padding:18px 14px 12px}
+    .scrollhint{display:block}
+  }
+  @media (max-width:480px){
+    .wrap{padding:0 18px}
+    .cta{flex-direction:column;align-items:stretch}
+    .btn{justify-content:center}
+    .btn.ghost{border-left:2px solid var(--rule);border-top:none}
+    .nameplate dd{font-size:14px}
+    .index article{grid-template-columns:40px 1fr}
+  }
+</style>
+</head>
+<body>
+
+<div class="docbar">
+  <div class="wrap">
+    <p class="label" style="margin:0">Inverter &amp; Solar Install Guide <span>/ Doc. ISG-01</span></p>
+    <a href="https://github.com/kielforeman-collab/inverter-solar-setup">GitHub repository</a>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <p class="label kicker">48 V split-phase · RUiXU / EG4 · RX-LFP48100H</p>
+        <h1>Install it<br>by the<br><span class="amber">manual.</span></h1>
+        <p class="sub">A graphical installation guide for RUiXU and EG4 hybrid and
+        off-grid inverters paired with RX-LFP48100H rack batteries — wiring
+        schematics, BMS addressing, settings matrices, and checklists that
+        remember where you left off. Every spec checked against the
+        manufacturer manual, not copied from a listing.</p>
+        <div class="cta">
+          <a class="btn primary" href="https://github.com/kielforeman-collab/inverter-solar-setup">Get the app on GitHub</a>
+          <a class="btn ghost" href="#hardware">Supported hardware</a>
+        </div>
+      </div>
+
+      <div class="nameplate" aria-label="System summary">
+        <h2>Nameplate <span>Summary</span></h2>
+        <dl>
+          <div class="row"><dt>Inverter profiles</dt><dd>4</dd></div>
+          <div class="row"><dt>Battery packs</dt><dd>1–10 × 5.12 kWh</dd></div>
+          <div class="row"><dt>Bank capacity</dt><dd>5.12–51.2 kWh</dd></div>
+          <div class="row"><dt>Bank voltage</dt><dd>51.2 V nominal</dd></div>
+          <div class="row"><dt>AC output</dt><dd>120/240 V split</dd></div>
+          <div class="row"><dt>Pack heater load</dt><dd>480 W / pack</dd></div>
+          <div class="row"><dt>Install steps</dt><dd>6, checklisted</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <figure class="diagram">
+      <svg viewBox="0 0 1020 300" role="img" aria-label="Solar array and generator feed the inverter, which charges the battery bank and powers the home">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#16150f"/>
+          </marker>
+          <marker id="arrA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#f5a300"/>
+          </marker>
+        </defs>
+        <g font-family="ui-monospace,Menlo,Consolas,monospace">
+          <!-- sources -->
+          <rect x="4" y="24" width="216" height="96" fill="#fff" stroke="#16150f" stroke-width="2"/>
+          <text x="24" y="58" font-size="17" font-weight="700" fill="#16150f">SOLAR ARRAY</text>
+          <text x="24" y="84" font-size="13" fill="#45443c">UP TO 4 MPPT STRINGS</text>
+          <rect x="4" y="180" width="216" height="96" fill="#fff" stroke="#16150f" stroke-width="2"/>
+          <text x="24" y="214" font-size="17" font-weight="700" fill="#16150f">GENERATOR</text>
+          <text x="24" y="240" font-size="13" fill="#45443c">GEN / SMART-LOAD PORT</text>
+          <!-- inverter -->
+          <rect x="402" y="72" width="216" height="156" fill="#16150f"/>
+          <rect x="402" y="72" width="216" height="10" fill="#f5a300"/>
+          <text x="510" y="140" font-size="21" font-weight="700" fill="#f4f2ea" text-anchor="middle">INVERTER</text>
+          <text x="510" y="170" font-size="13" fill="#cfccc0" text-anchor="middle">MPPT BUILT IN</text>
+          <text x="510" y="194" font-size="13" fill="#cfccc0" text-anchor="middle">120/240 V SPLIT-PHASE</text>
+          <!-- loads -->
+          <rect x="800" y="24" width="216" height="96" fill="#fff" stroke="#16150f" stroke-width="2"/>
+          <text x="820" y="58" font-size="17" font-weight="700" fill="#16150f">HOME LOAD</text>
+          <text x="820" y="84" font-size="13" fill="#45443c">BACKUP / MAIN PANEL</text>
+          <rect x="800" y="180" width="216" height="96" fill="#fff" stroke="#16150f" stroke-width="2"/>
+          <text x="820" y="214" font-size="17" font-weight="700" fill="#16150f">BATTERY BANK</text>
+          <text x="820" y="240" font-size="13" fill="#45443c">1–10 PACKS · 51.2 kWh MAX</text>
+          <!-- conductors: orthogonal runs, like a one-line diagram -->
+          <g fill="none" stroke="#16150f" stroke-width="2.5">
+            <path d="M220 72 H311 V118 H402" marker-end="url(#arr)"/>
+            <path d="M220 228 H311 V182 H402" marker-end="url(#arr)"/>
+            <path d="M618 118 H709 V72 H800" marker-end="url(#arr)"/>
+          </g>
+          <g fill="none" stroke="#f5a300" stroke-width="3.5">
+            <path d="M618 168 H709 V214 H800" marker-end="url(#arrA)"/>
+            <path d="M800 248 H709 V196 H618" marker-end="url(#arrA)"/>
+          </g>
+          <text x="709" y="158" font-size="12" fill="#8a5a00" text-anchor="middle">CHARGE</text>
+          <text x="709" y="268" font-size="12" fill="#8a5a00" text-anchor="middle">DISCHARGE</text>
+        </g>
+      </svg>
+      <figcaption><b>Fig. 1</b> — System one-line. Solar and generator in,
+      split-phase AC out, battery bank on a two-way DC bus. The app redraws
+      this per inverter, with toggleable DC, comms, PV, and AC/ground layers.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<section id="hardware">
+  <div class="wrap">
+    <div class="sec-head"><span class="no">01</span><h2 class="title">Supported hardware</h2></div>
+    <p class="lede">Four inverter profiles, each with its own wiring diagram,
+    settings matrix, and commissioning sequence — against <strong>1 to 10 RUiXU
+    RX-LFP48100H packs</strong> (51.2 V, 100 Ah, 5.12 kWh each) in the RX6075177
+    10-slot cabinet.</p>
+    <p class="scrollhint">Table — scroll sideways for full specs →</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr>
+        <th scope="col">Inverter</th><th scope="col">Continuous</th>
+        <th scope="col">MPPT window</th><th scope="col">Max PV</th>
+        <th scope="col">Battery charge / discharge</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td class="model">RUiXU Sunon12<small>Off-grid split-phase · IP20</small></td>
+          <td>12 <span class="unit">kW</span></td>
+          <td>2× 90–450 V <span class="unit">· 500 V max Voc · 32 A/ch</span></td>
+          <td>24 <span class="unit">kW</span></td>
+          <td>250 / 272 <span class="unit">A</span></td>
+        </tr>
+        <tr>
+          <td class="model">RUiXU RX-12K<small>Hybrid · NEMA 4X</small></td>
+          <td>11.4 <span class="unit">kW</span></td>
+          <td>4× 90–510 V <span class="unit">· 600 V max Voc</span></td>
+          <td>17.1 <span class="unit">kW</span></td>
+          <td>228 / 228 <span class="unit">A</span></td>
+        </tr>
+        <tr>
+          <td class="model">EG4 12kPV<small>Hybrid · NEMA 4X</small></td>
+          <td>8 <span class="unit">kW</span></td>
+          <td>2× 120–500 V <span class="unit">· 600 V max Voc</span></td>
+          <td>12 <span class="unit">kW utilized</span></td>
+          <td>167 / 167 <span class="unit">A</span></td>
+        </tr>
+        <tr>
+          <td class="model">EG4 12000XP<small>Off-grid split-phase · IP20</small></td>
+          <td>12 <span class="unit">kW</span></td>
+          <td>2× 120–385 V <span class="unit">· size strings to 480 V</span></td>
+          <td>24 <span class="unit">kW utilized</span></td>
+          <td>250 / 250 <span class="unit">A</span></td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="note"><span class="mark" aria-hidden="true"></span>
+      <p><strong>Cold-weather load, budgeted:</strong> self-heating -H packs draw
+      <span class="num">480 W</span> of heater per pack — about
+      <span class="num">4.8 kW</span> for a full ten-pack bank. The guide plans
+      for it instead of letting it surprise you at commissioning.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><span class="no">02</span><h2 class="title">What it does</h2></div>
+    <p class="lede">One audited hardware dataset drives the diagram, the
+    checklists, and the calculators — so they <strong>never disagree with
+    each other</strong> about a torque, a conductor, or a voltage limit.</p>
+    <div class="index">
+      <article><span class="no">01</span><div>
+        <h3>Six install steps<span class="tag">Guide</span></h3>
+        <p>Mounting and clearances, DC busbars and grounding, BMS comms and DIP
+        addressing, PV wiring, split-phase AC, and commissioning — with tools,
+        key specs, and safety warnings at each step.</p></div></article>
+      <article><span class="no">02</span><div>
+        <h3>Wiring diagram<span class="tag">Schematic</span></h3>
+        <p>Interactive diagram with toggleable DC power, comms, solar PV, and
+        AC/ground layers that re-renders for the inverter you picked.</p></div></article>
+      <article><span class="no">03</span><div>
+        <h3>BMS DIP configurator<span class="tag">Comms</span></h3>
+        <p>Master/slave pack addressing and CAN protocol selection, including
+        the Sunon12 LF16 + BMS-CAN + Pylon-CAN menu path.</p></div></article>
+      <article><span class="no">04</span><div>
+        <h3>Settings matrix<span class="tag">Settings</span></h3>
+        <p>Closed-loop and open-loop battery settings per inverter — including
+        the 57.6 V open-loop preset trap that overcharges 56.0 V packs.</p></div></article>
+      <article><span class="no">05</span><div>
+        <h3>PV string verifier<span class="tag">Field tools</span></h3>
+        <p>Check cold-weather string Voc against your inverter's real limit
+        before you land the terminals, with common panel presets.</p></div></article>
+      <article><span class="no">06</span><div>
+        <h3>Checklists that stick<span class="tag">On site</span></h3>
+        <p>Progress, inverter choice, battery count, and theme persist on your
+        phone; print a clean paper checklist for the clipboard.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><span class="no">03</span><h2 class="title">Specs checked against the manuals</h2></div>
+    <div class="audit">
+      <div>
+        <p>The hardware data was audited <strong>field by field against the
+        manufacturer manuals</strong> — not dealer listings, not forum posts.
+        Lug torques, conductor sizes, MPPT windows, charge and discharge
+        currents, monitoring apps, and heater loads were corrected wherever
+        the manuals disagreed with the first draft.</p>
+        <p>Values with no manual source are <strong>labelled as recommendations
+        in the app</strong>, never dressed up as manufacturer spec. When a
+        manual contradicts itself, the guide takes the conservative number
+        and says so.</p>
+      </div>
+      <div class="sources">
+        <h3>Audit sources</h3>
+        <ul>
+          <li>RUiXU Sunon12 manual <span>V1.2</span></li>
+          <li>RUiXU RX-12K manual <span>V1.1</span></li>
+          <li>EG4 12kPV connections guide <span>EG4</span></li>
+          <li>EG4 12000XP manual <span>V1.2.3</span></li>
+          <li>RX-LFP48100H datasheet <span>RUiXU</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><span class="no">04</span><h2 class="title">Procedure</h2></div>
+    <div class="procedure">
+      <article><div class="no">1</div><h3>Pick your system</h3>
+        <p>Choose one of four inverters and 1–10 battery packs; every number
+        in the guide recalculates for that bank.</p></article>
+      <article><div class="no">2</div><h3>Work the steps</h3>
+        <p>Follow the six steps in order, checking items off as you torque,
+        land, and verify — progress is saved on your device.</p></article>
+      <article><div class="no">3</div><h3>Commission</h3>
+        <p>Boot sequence, settings matrix, and fault-code guidance for first
+        energization, plus a printable record of the install.</p></article>
+    </div>
+  </div>
+</section>
+
+<div class="safety">
+  <div class="wrap">
+    <p class="label">Warning — read before energizing</p>
+    <h2>A guide, not a substitute for the manual.</h2>
+    <p>This is a planning and reference guide only. It does not replace the
+    manufacturer manuals for your exact hardware revision, local electrical
+    code, or a qualified electrician. <strong>A 48 V battery bank can deliver
+    very high fault current, and PV strings are live whenever light hits
+    them.</strong> Verify every torque, conductor size, breaker rating, and
+    menu setting against the manual that shipped with your unit before
+    energizing.</p>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="closing">
+    <p>Open source, spec-audited, and built for the clipboard as much as the phone.</p>
+    <a class="btn primary" href="https://github.com/kielforeman-collab/inverter-solar-setup">View the project on GitHub</a>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Inverter &amp; Solar Install Guide — React 19 · Vite 8 · TypeScript · Tailwind CSS 4 · Vercel</span>
+    <a href="https://github.com/kielforeman-collab/inverter-solar-setup">github.com/kielforeman-collab/inverter-solar-setup</a>
+  </div>
+</footer>
+
+</body>
+</html>
