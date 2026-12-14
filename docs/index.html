@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inverter &amp; Solar Install Guide — RUiXU Sunon12, RX-12K, EG4 12kPV &amp; 12000XP</title>
+<meta name="description" content="Graphical step-by-step installation guide, interactive wiring schematics, BMS DIP configurator, inverter settings matrix, and PV string verifier for RUiXU Sunon12, RUiXU RX-12K, EG4 12kPV, EG4 12000XP, and RX-LFP48100H batteries.">
+<style>
+  :root{
+    --bg:#0b1220; --bg2:#0f1a2e; --card:#13203a; --line:#22345c;
+    --text:#e8eefb; --muted:#9db1d6; --accent:#38bdf8; --accent2:#f59e0b;
+    --green:#34d399; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
+    color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  a{color:var(--accent)}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  header{padding:72px 0 40px;text-align:center}
+  .badge{display:inline-block;padding:4px 14px;border:1px solid var(--line);border-radius:999px;
+    color:var(--muted);font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+  h1{font-size:clamp(32px,6vw,56px);line-height:1.1;margin:20px 0 14px}
+  h1 .hl{color:var(--accent)}
+  .sub{max-width:720px;margin:0 auto;color:var(--muted);font-size:clamp(16px,2.4vw,20px)}
+  .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:32px 0 8px}
+  .btn{display:inline-block;padding:13px 26px;border-radius:12px;font-weight:600;text-decoration:none}
+  .btn.primary{background:var(--accent);color:#06202f}
+  .btn.ghost{border:1px solid var(--line);color:var(--text)}
+  .diagram{margin:36px auto 8px;max-width:860px}
+  .diagram svg{width:100%;height:auto;display:block}
+  section{padding:44px 0}
+  h2{font-size:clamp(24px,4vw,34px);margin:0 0 8px}
+  .lede{color:var(--muted);max-width:760px;margin:0 0 26px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .card h3{margin:0 0 6px;font-size:18px}
+  .card p{margin:0;color:var(--muted);font-size:15px}
+  .card .tag{color:var(--accent2);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);overflow:hidden;font-size:15px}
+  th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+  tr:last-child td{border-bottom:none}
+  .tablewrap{overflow-x:auto;border-radius:var(--radius)}
+  .steps{counter-reset:step}
+  .step{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}
+  .step:last-child{border-bottom:none}
+  .step .n{flex:0 0 44px;height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--accent)}
+  .step h3{margin:2px 0 4px;font-size:17px}
+  .step p{margin:0;color:var(--muted);font-size:15px}
+  .warn{background:#2a1d07;border:1px solid #6b4d10;border-radius:var(--radius);padding:20px 22px}
+  .warn h2{color:var(--accent2);font-size:20px}
+  .warn p{margin:6px 0 0;color:#f3d9a4}
+  footer{padding:36px 0 56px;color:var(--muted);font-size:14px;text-align:center}
+  footer a{color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <span class="badge">48 V split-phase install guide</span>
+    <h1>Install your inverter &amp; battery bank<br><span class="hl">step by step, spec by spec.</span></h1>
+    <p class="sub">A graphical installation guide for RUiXU and EG4 hybrid/off-grid
+    inverters paired with RX-LFP48100H rack batteries — wiring schematics, BMS
+    addressing, settings matrices, and checklists that remember where you left off.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/kielforeman-collab/inverter-solar-setup">Get the app on GitHub</a>
+      <a class="btn ghost" href="#hardware">Supported hardware</a>
+    </div>
+
+    <div class="diagram" aria-hidden="true">
+      <svg viewBox="0 0 860 240" role="img" aria-label="Solar array and generator feed the inverter, which charges the battery bank and powers the home">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#38bdf8"/>
+          </marker>
+        </defs>
+        <g font-family="inherit" font-size="15" fill="#e8eefb" text-anchor="middle">
+          <rect x="10" y="20" width="170" height="80" rx="14" fill="#13203a" stroke="#22345c"/>
+          <text x="95" y="55" font-weight="700">Solar Array</text>
+          <text x="95" y="78" fill="#9db1d6" font-size="13">up to 4 MPPT strings</text>
+          <rect x="10" y="140" width="170" height="80" rx="14" fill="#13203a" stroke="#22345c"/>
+          <text x="95" y="175" font-weight="700">Generator</text>
+          <text x="95" y="198" fill="#9db1d6" font-size="13">gen / smart-load port</text>
+          <rect x="345" y="55" width="170" height="130" rx="14" fill="#17304f" stroke="#38bdf8" stroke-width="2"/>
+          <text x="430" y="110" font-weight="700" font-size="17">Inverter</text>
+          <text x="430" y="134" fill="#9db1d6" font-size="13">MPPT built in</text>
+          <text x="430" y="154" fill="#9db1d6" font-size="13">120/240 V split-phase</text>
+          <rect x="680" y="20" width="170" height="80" rx="14" fill="#13203a" stroke="#22345c"/>
+          <text x="765" y="55" font-weight="700">Home Load</text>
+          <text x="765" y="78" fill="#9db1d6" font-size="13">backup / main panel</text>
+          <rect x="680" y="140" width="170" height="80" rx="14" fill="#13203a" stroke="#34d399"/>
+          <text x="765" y="175" font-weight="700">Battery Bank</text>
+          <text x="765" y="198" fill="#9db1d6" font-size="13">1–10 packs · 51.2 kWh max</text>
+        </g>
+        <g stroke="#38bdf8" stroke-width="3" fill="none">
+          <path d="M180 60 L345 95" marker-end="url(#arr)"/>
+          <path d="M180 180 L345 145" marker-end="url(#arr)"/>
+          <path d="M515 95 L680 60" marker-end="url(#arr)"/>
+          <path d="M515 145 L680 180" marker-end="url(#arr)"/>
+          <path d="M680 195 L515 160" marker-end="url(#arr)" stroke="#34d399"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<section id="hardware">
+  <div class="wrap">
+    <h2>Supported hardware</h2>
+    <p class="lede">Four inverter profiles, each with its own wiring diagram,
+    settings matrix, and commissioning sequence — against 1 to 10 RUiXU
+    RX-LFP48100H packs (51.2 V, 100 Ah, 5.12 kWh each) in the RX6075177
+    10-slot cabinet.</p>
+    <div class="tablewrap">
+    <table>
+      <thead><tr><th>Inverter</th><th>Type</th><th>Continuous</th><th>MPPT</th><th>Max PV</th><th>Battery A</th></tr></thead>
+      <tbody>
+        <tr><td><strong>RUiXU Sunon12</strong></td><td>Off-grid split-phase, IP20</td><td>12 kW</td><td>2× 90–450 V, 500 V max Voc</td><td>24 kW</td><td>250 charge / 272 discharge</td></tr>
+        <tr><td><strong>RUiXU RX-12K</strong></td><td>Hybrid, NEMA 4X</td><td>11.4 kW</td><td>4× 90–510 V, 600 V max Voc</td><td>17.1 kW</td><td>228 / 228</td></tr>
+        <tr><td><strong>EG4 12kPV</strong></td><td>Hybrid, NEMA 4X</td><td>8 kW</td><td>2× 120–500 V, 600 V max Voc</td><td>12 kW utilized</td><td>167 / 167</td></tr>
+        <tr><td><strong>EG4 12000XP</strong></td><td>Off-grid split-phase, IP20</td><td>12 kW</td><td>2× 120–385 V, size to 480 V</td><td>24 kW utilized</td><td>250 / 250</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="lede" style="margin-top:18px">Self-heating -H packs draw 480 W of
+    heater per pack in the cold — about 4.8 kW for a full ten-pack bank — and
+    the guide budgets for it instead of letting it surprise you at commissioning.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>What it does</h2>
+    <p class="lede">Everything is driven by one audited hardware dataset, so the
+    diagram, the checklists, and the calculators never disagree with each other.</p>
+    <div class="grid">
+      <div class="card"><span class="tag">Guide</span><h3>Six install steps</h3>
+        <p>Mounting and clearances, DC busbars and grounding, BMS comms and DIP
+        addressing, PV wiring, split-phase AC, and commissioning — with tools,
+        key specs, and safety warnings at each step.</p></div>
+      <div class="card"><span class="tag">Schematic</span><h3>Wiring diagram</h3>
+        <p>Interactive diagram with toggleable DC power, comms, solar PV, and
+        AC/ground layers that re-renders for the inverter you picked.</p></div>
+      <div class="card"><span class="tag">Comms</span><h3>BMS DIP configurator</h3>
+        <p>Master/slave pack addressing and CAN protocol selection, including the
+        Sunon12 LF16 + BMS-CAN + Pylon-CAN menu path.</p></div>
+      <div class="card"><span class="tag">Settings</span><h3>Settings matrix</h3>
+        <p>Closed-loop and open-loop battery settings per inverter — including
+        the 57.6 V open-loop preset trap that overcharges 56.0 V packs.</p></div>
+      <div class="card"><span class="tag">Field tools</span><h3>PV string verifier</h3>
+        <p>Check cold-weather string Voc against your inverter's real limit
+        before you land the terminals, with common panel presets.</p></div>
+      <div class="card"><span class="tag">On site</span><h3>Checklists that stick</h3>
+        <p>Progress, inverter choice, battery count, and theme persist on your
+        phone; print a clean paper checklist for the clipboard.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Specs checked against the manuals</h2>
+    <p class="lede">The hardware data was audited field-by-field against the
+    manufacturer manuals — RUiXU Sunon12 V1.2, RUiXU RX-12K V1.1, the EG4 12kPV
+    connections guide, the EG4 12000XP manual V1.2.3, and the RX-LFP48100H
+    datasheet. Lug torques, conductor sizes, MPPT windows, charge and discharge
+    currents, monitoring apps, and heater loads were corrected where the
+    datasheets disagreed with the first draft. Values with no manual source are
+    labelled as recommendations in the app, not presented as manufacturer spec.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><div><h3>Pick your system</h3>
+        <p>Choose one of four inverters and 1–10 battery packs; every number in
+        the guide recalculates for that bank.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h3>Work the steps</h3>
+        <p>Follow the six steps in order, checking items off as you torque,
+        land, and verify — progress is saved on your device.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h3>Commission with confidence</h3>
+        <p>Boot sequence, settings matrix, and fault-code guidance for first
+        energization, plus a printable record of the install.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="warn">
+      <h2>Safety first</h2>
+      <p>This is a planning and reference guide only. It does not replace the
+      manufacturer manuals for your exact hardware revision, local electrical
+      code, or a qualified electrician. A 48 V battery bank can deliver very
+      high fault current and PV strings are live whenever light hits them.
+      Verify every torque, conductor size, breaker rating, and menu setting
+      against the manual that shipped with your unit before energizing.</p>
+    </div>
+    <div class="cta" style="margin-top:36px">
+      <a class="btn primary" href="https://github.com/kielforeman-collab/inverter-solar-setup">View the project on GitHub</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    Inverter &amp; Solar Install Guide — React 19 · Vite 8 · TypeScript · Tailwind CSS 4 ·
+    deployed on Vercel ·
+    <a href="https://github.com/kielforeman-collab/inverter-solar-setup">github.com/kielforeman-collab/inverter-solar-setup</a>
+  </div>
+</footer>
+
+</body>
+</html>
